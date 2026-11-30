@@ -275,7 +275,6 @@ CH_NEEDLE_TAIL = 20        # LIVE
 FACE = (228, 228, 228, 255)        # silver-white centre (dithered)
 BEZEL = (40, 40, 40, 255)          # near-black charcoal bezel (dithered)
 SUBDIAL = (85, 85, 85, 255)        # sub-dials: lighter grey than the bezel
-CH_NEEDLE = (255, 85, 0, 255)      # orange-red, LIVE (0xFF5500)
 
 
 def ch_angle(v):
@@ -394,7 +393,8 @@ def chrono_live(cv, kmh, stale, gps_q=4, batt=72, clock=(10, 42)):
         cv.text(C - 44, C, "GPS", font(SAIRA_SC, 11), RED)
 
     a = ch_angle(kmh)
-    needle(cv, C, C, a, CH_NEEDLE_LEN, CH_NEEDLE_TAIL, 2.6, 0.9, CH_NEEDLE)
+    needle(cv, C, C, a, CH_NEEDLE_LEN, CH_NEEDLE_TAIL, 3.0, 1.1, RED)
+    needle(cv, C, C, a, CH_NEEDLE_LEN - 8, 0, 0.8, 0.5, WHITE)
     cv.disc(C, C, 9.5, SILVER)
     cv.disc(C, C, 7.5, BLACK)
     cv.disc(C, C, 2.0, GRAPHITE)

@@ -16,7 +16,8 @@ three styles.
 - **Chrono** (after the 2001–05 IS300 km/h cluster) – near-black bezel with white numerals
   every 20 km/h set along the ring (upside down at the bottom, like the original), white dots
   at the 10s, an orange dotted track, thin silver edge, ribbed chrome ring, silver-white centre
-  and grey sub-dials. 0–260 km/h, 270° sweep from 7:30 to 4:30, long thin orange-red needle. Three sub-dials sweep their left half
+  and grey sub-dials. 0–260 km/h, 270° sweep from 7:30 to 4:30, long thin red needle with a white
+  centre line. Three sub-dials sweep their left half
   like the originals:
   - top: GPS signal strength (0–4)
   - right: watch battery (0–100 %)
