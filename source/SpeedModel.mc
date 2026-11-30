@@ -1,6 +1,9 @@
+import Toybox.Activity;
 import Toybox.Application;
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.Position;
+import Toybox.Sensor;
 import Toybox.System;
 import Toybox.WatchUi;
 
@@ -46,6 +49,11 @@ class SpeedModel {
     private var _lastFixMs as Number = 0;
     private var _lastRaw as Float = 0.0;
     private var _rejects as Number = 0;
+
+    // Latest GPS altitude (m above sea level) and course over ground
+    // (radians from true north), from fixes of usable quality.
+    private var _gpsAltitude as Float? = null;
+    private var _gpsHeading as Float? = null;
 
     function initialize() {
         units = loadIndex("unit", UNITS_COUNT, UNITS_KMH);
@@ -118,6 +126,15 @@ class SpeedModel {
             WatchUi.requestUpdate();
             return;
         }
+        var alt = info.altitude;
+        if (alt != null) {
+            _gpsAltitude = alt.toFloat();
+        }
+        var hdg = info.heading;
+        if (hdg != null) {
+            _gpsHeading = hdg.toFloat();
+        }
+
         var s = raw.toFloat();
         var now = System.getTimer();
 
@@ -148,6 +165,62 @@ class SpeedModel {
             maxSpeed = speed;
         }
         WatchUi.requestUpdate();
+    }
+
+    // Altitude in metres, or null if unknown.
+    // GPS altitude first: in an airliner the cabin is pressurised, so the
+    // barometric altimeter reads cabin altitude (~2,000 m), not the plane's.
+    // Without a fix, fall back to the watch's barometric altitude.
+    function altitude() as Float? {
+        var g = _gpsAltitude;
+        if (g != null && !isStale()) {
+            return g;
+        }
+        var ai = Activity.getActivityInfo();
+        if (ai != null) {
+            var a = ai.altitude;
+            if (a != null) {
+                return a.toFloat();
+            }
+        }
+        return null;
+    }
+
+    // Heading in degrees clockwise from north (0..360), or null if unknown.
+    // Moving faster than walking pace: GPS course over ground (accurate, and
+    // not thrown off by the metal around you in a car or plane).
+    // Slower or no fix: the watch's compass.
+    function headingDeg() as Float? {
+        var rad = null;
+        var g = _gpsHeading;
+        if (g != null && !isStale() && speed > 2.0) {
+            rad = g;
+        } else {
+            var ai = Activity.getActivityInfo();
+            if (ai != null) {
+                rad = ai.currentHeading;
+            }
+            if (rad == null) {
+                var si = Sensor.getInfo();
+                if (si has :heading) {
+                    rad = si.heading;
+                }
+            }
+            if (rad == null && g != null && !isStale()) {
+                rad = g;
+            }
+        }
+        if (rad == null) {
+            return null;
+        }
+        var deg = rad.toFloat() * 180.0 / Math.PI;
+        while (deg < 0.0) {
+            deg += 360.0;
+        }
+        while (deg >= 360.0) {
+            deg -= 360.0;
+        }
+        return deg;
     }
 
     function isStale() as Boolean {

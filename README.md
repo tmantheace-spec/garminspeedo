@@ -9,19 +9,22 @@ three styles.
 
 *Previews at 87 km/h (top) and with no GPS fix (bottom), made by `tools/make_dials.py`.*
 
-- **RSX** (after the 2002–06 RSX / DC5 cluster) – silver face, red-lit numerals in a
+- **RSX** (after the 2002–06 RSX / DC5 cluster), for the ground – speed only. silver face, red-lit numerals in a
   wide square-cut typeface (Michroma), long red ticks every 20, short every 10, thin red ring
   around the scale. 0–180 km/h; the needle rests straight down at 0 against a stop pin and
   sweeps 270° clockwise under a big dark hub. An amber "GPS" lamp lights when there's no fix.
-- **IS300** (after the 2001–05 IS300 km/h cluster) – near-black bezel with white numerals
-  every 20 km/h set along the ring (upside down at the bottom, like the original), white dots
-  at the 10s, an orange dotted track, thin silver edge, ribbed chrome ring, silver-white centre
-  and grey sub-dials. 0–260 km/h, 270° sweep from 7:30 to 4:30, long thin red needle with a white
-  centre line. Three sub-dials sweep their left half
-  like the originals:
-  - top: GPS signal strength (0–4)
-  - right: watch battery (0–100 %)
-  - bottom: time of day
+- **IS300** (after the 2001–05 IS300 km/h cluster), set up for flying – near-black bezel
+  with white numerals every 20 km/h set along the ring (upside down at the bottom, like the
+  original), white dots at the 10s, an orange dotted track, thin silver edge, ribbed chrome
+  ring, silver-white centre and grey sub-dials. 0–260 km/h, 270° sweep from 7:30 to 4:30,
+  long thin red needle with a white centre line. Sub-dials:
+  - top: GPS signal strength (0–4), sweeping the left half like the original
+  - right: altimeter, digits 0–9 – long hand one turn per 1,000 m, short hand one turn per
+    10,000 m. Uses GPS altitude when there's a fix (an airliner's pressurised cabin fools the
+    barometer), otherwise the watch's barometric altitude.
+  - bottom: compass, N up, needle (red tip) points your direction of travel. Above walking
+    pace it uses GPS course over ground (not upset by the metal around you in a car or
+    plane); slower, the watch's compass.
 - **Digital** – big number, units, max speed, GPS bars and clock.
 
 The analog gauges are always km/h and show speed with the needle only. Between GPS

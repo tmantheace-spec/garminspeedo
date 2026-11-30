@@ -254,7 +254,7 @@ def red_live(cv, kmh, stale):
 
 # ================================================================ CHRONO
 # Near-black bezel with rotated white numerals, orange track, ribbed silver
-# ring, silver-white centre, three grey sub-dials. 270 deg sweep, 7:30 -> 4:30.
+# ring, silver-white centre, three grey sub-dials (GPS, altimeter, compass). 270 deg sweep, 7:30 -> 4:30.
 # Drawn in two passes: solid fills (dithered to reach colours the screen
 # lacks), then everything else on top with clean, undithered edges.
 
@@ -267,8 +267,8 @@ CH_RIB_OUT, CH_RIB_IN = 88.5, 80.0
 CH_SUB_R = 27              # LIVE
 CH_SUBS = {                # LIVE: centres of the sub-dials
     "top": (144, 101),     # GPS signal
-    "right": (182, 146),   # battery
-    "bottom": (140, 182),  # clock
+    "right": (182, 146),   # altimeter
+    "bottom": (140, 182),  # compass
 }
 CH_NEEDLE_LEN = 114        # LIVE
 CH_NEEDLE_TAIL = 20        # LIVE
@@ -318,8 +318,8 @@ def chrono_dial():
     cv.ring(C, C, CH_RIB_IN - 0.5, 1.0, GRAPHITE)
 
     sub_half(cv, *CH_SUBS["top"], labels=("0", "2", "4"), caption="GPS")
-    sub_half(cv, *CH_SUBS["right"], labels=("0", "50", "100"), icon="battery")
-    sub_clock(cv, *CH_SUBS["bottom"])
+    sub_altimeter(cv, *CH_SUBS["right"])
+    sub_compass(cv, *CH_SUBS["bottom"])
     return base, cv
 
 
@@ -329,7 +329,7 @@ def sub_face(cv, x, y):
     cv.disc(x, y, r, SUBDIAL)
 
 
-def sub_half(cv, x, y, labels, caption=None, icon=None):
+def sub_half(cv, x, y, labels, caption=None):
     """Left-half sub-dial: needle sweeps 6 -> 9 -> 12 o'clock, like the
     fuel-economy and volt dials on the original."""
     r = CH_SUB_R
@@ -349,27 +349,46 @@ def sub_half(cv, x, y, labels, caption=None, icon=None):
         cv.text(lx, ly, s, f, WHITE)
     if caption:
         cv.text(x + 12, y + 1, caption, font(SAIRA_SC_M, 9), WHITE)
-    if icon == "battery":
-        cv.rect(x + 7, y - 3, 10, 6.5, outline=WHITE, width=1)
-        cv.rect(x + 17, y - 1.2, 1.6, 3, fill=WHITE)
-        cv.text(x + 9.3, y + 0.2, "-", font(SAIRA_SC_M, 7), WHITE)
-        cv.text(x + 14.6, y + 0.2, "+", font(SAIRA_SC_M, 7), WHITE)
 
 
-def sub_clock(cv, x, y):
+
+def sub_altimeter(cv, x, y):
+    """Aircraft-style altimeter: digits 0-9 round the dial. Long hand one
+    turn per 1,000 m, short hand one turn per 10,000 m."""
     r = CH_SUB_R
     sub_face(cv, x, y)
-    for k in range(12):
-        a = 90.0 - k * 30.0
-        if k % 3 == 0:
-            cv.bar(x, y, r - 6.0, r - 1.5, a, 1.5, WHITE)
+    for k in range(50):
+        a = 90.0 - k * 7.2
+        if k % 5 == 0:
+            cv.bar(x, y, r - 5.0, r - 1.5, a, 1.3, WHITE)
         else:
-            cv.bar(x, y, r - 3.5, r - 1.5, a, 0.9, WHITE)
-    f = font(SAIRA_SC_M, 9)
-    cv.text(x, y - r + 12, "12", f, WHITE)
+            cv.bar(x, y, r - 2.8, r - 1.5, a, 0.6, WHITE)
+    f = font(SAIRA_SC_M, 8)
+    for k in range(10):
+        lx, ly = pol(x, y, r - 10.5, 90.0 - k * 36.0)
+        cv.text(lx, ly, "%d" % k, f, WHITE)
+    cv.text(x, y + 7.5, "ALT", font(SAIRA_SC_M, 6.5), WHITE)
 
 
-def chrono_live(cv, kmh, stale, gps_q=4, batt=72, clock=(10, 42)):
+def sub_compass(cv, x, y):
+    """Compass rose: N up, needle points the way you're heading."""
+    r = CH_SUB_R
+    sub_face(cv, x, y)
+    for k in range(36):
+        a = 90.0 - k * 10.0
+        if k % 9 == 0:
+            continue                       # letters sit at the cardinals
+        if k % 3 == 0:
+            cv.bar(x, y, r - 5.0, r - 1.5, a, 1.2, WHITE)
+        else:
+            cv.bar(x, y, r - 3.0, r - 1.5, a, 0.6, WHITE)
+    f = font(SAIRA_SC, 9)
+    for k, s in enumerate("NESW"):
+        lx, ly = pol(x, y, r - 5.5, 90.0 - k * 90.0)
+        cv.text(lx, ly, s, f, RED if s == "N" else WHITE)
+
+
+def chrono_live(cv, kmh, stale, gps_q=4, alt_m=3350.0, heading_deg=62.0):
     """Mirror of ChronoFace.drawLive (approximate, for previews)."""
     r = CH_SUB_R
 
@@ -381,11 +400,22 @@ def chrono_live(cv, kmh, stale, gps_q=4, batt=72, clock=(10, 42)):
         cv.disc(x, y, 1.3, SILVER)
 
     half_hand(CH_SUBS["top"], 0 if stale else gps_q / 4.0)
-    half_hand(CH_SUBS["right"], batt / 100.0)
+
+    # altimeter: short hand = 10,000 m per turn, long hand = 1,000 m per turn
+    x, y = CH_SUBS["right"]
+    a10k = 90.0 - (max(alt_m, 0.0) % 10000.0) / 10000.0 * 360.0
+    a1k = 90.0 - (alt_m % 1000.0) / 1000.0 * 360.0
+    needle(cv, x, y, a10k, r * 0.5, 3, 2.0, 1.0, WHITE)
+    needle(cv, x, y, a1k, r - 5, 4, 1.4, 0.6, WHITE)
+    cv.disc(x, y, 2.6, BLACK)
+    cv.disc(x, y, 1.3, SILVER)
+
+    # compass: white needle with a red tip, pointing the heading
     x, y = CH_SUBS["bottom"]
-    h, m = clock
-    needle(cv, x, y, 90.0 - ((h % 12) + m / 60.0) * 30.0, r * 0.55, 3, 1.8, 0.9, WHITE)
-    needle(cv, x, y, 90.0 - m * 6.0, r - 5, 4, 1.4, 0.6, WHITE)
+    if heading_deg is not None:
+        a = 90.0 - heading_deg
+        needle(cv, x, y, a, r - 5, 4, 1.6, 0.6, WHITE)
+        needle(cv, x, y, a, r - 5, -(r - 13), 1.1, 0.6, RED)
     cv.disc(x, y, 2.6, BLACK)
     cv.disc(x, y, 1.3, SILVER)
 

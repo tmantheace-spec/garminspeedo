@@ -1,13 +1,12 @@
 import Toybox.Graphics;
 import Toybox.Lang;
-import Toybox.System;
+import Toybox.Math;
 
-// "IS300": watch-style dial (dial bitmap: dial_chrono.png). 0-260 km/h,
-// 270 degree sweep from 7:30 round to 4:30. Three sub-dials:
-//   top    - GPS signal (0..4)
-//   right  - watch battery (0..100%)
-//   bottom - time of day
-// The two gauge sub-dials sweep their left half, 6 -> 9 -> 12 o'clock.
+// "IS300": watch-style dial (dial bitmap: dial_chrono.png), set up for
+// flying. 0-260 km/h, 270 degree sweep from 7:30 round to 4:30. Sub-dials:
+//   top    - GPS signal (0..4), sweeps the left half like the original
+//   right  - altimeter, digits 0-9; long hand 1,000 m/turn, short 10,000 m/turn
+//   bottom - compass, N up, needle points the direction of travel
 class ChronoFace extends GaugeFace {
     const CX = 140;
     const CY = 140;
@@ -44,6 +43,11 @@ class ChronoFace extends GaugeFace {
         subCap(dc, x, y);
     }
 
+    // v modulo m for floats, result in 0..m
+    private function wrap(v as Float, m as Float) as Float {
+        return v - Math.floor(v / m) * m;
+    }
+
     private function subCap(dc as Graphics.Dc, x as Number, y as Number) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(x, y, 3);
@@ -58,16 +62,26 @@ class ChronoFace extends GaugeFace {
         var q = stale ? 0 : model.quality;
         halfHand(dc, TOP_X, TOP_Y, q / 4.0);
 
-        // Battery (right)
-        halfHand(dc, RIGHT_X, RIGHT_Y, System.getSystemStats().battery / 100.0);
+        // Altimeter (right): short hand 10,000 m per turn, long 1,000 m per turn
+        var alt = model.altitude();
+        if (alt != null) {
+            var a10k = 90.0 - wrap(alt < 0.0 ? 0.0 : alt, 10000.0) / 10000.0 * 360.0;
+            var a1k = 90.0 - wrap(alt, 1000.0) / 1000.0 * 360.0;
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            needle(dc, RIGHT_X, RIGHT_Y, a10k, SUB_R * 0.5, 3, 2.0, 1.0);
+            needle(dc, RIGHT_X, RIGHT_Y, a1k, SUB_R - 5, 4, 1.4, 0.6);
+        }
+        subCap(dc, RIGHT_X, RIGHT_Y);
 
-        // Clock (bottom)
-        var t = System.getClockTime();
-        var hourA = 90.0 - ((t.hour % 12) + t.min / 60.0) * 30.0;
-        var minA = 90.0 - t.min * 6.0;
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        needle(dc, BOTTOM_X, BOTTOM_Y, hourA, SUB_R * 0.55, 3, 1.8, 0.9);
-        needle(dc, BOTTOM_X, BOTTOM_Y, minA, SUB_R - 5, 4, 1.4, 0.6);
+        // Compass (bottom): white needle with a red tip, pointing the heading
+        var hdg = model.headingDeg();
+        if (hdg != null) {
+            var ha = 90.0 - hdg;
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            needle(dc, BOTTOM_X, BOTTOM_Y, ha, SUB_R - 5, 4, 1.6, 0.6);
+            dc.setColor(0xFF0000, Graphics.COLOR_TRANSPARENT);
+            needle(dc, BOTTOM_X, BOTTOM_Y, ha, SUB_R - 5, -(SUB_R - 13), 1.1, 0.6);
+        }
         subCap(dc, BOTTOM_X, BOTTOM_Y);
 
         // No-fix warning where the maker's badge would sit
