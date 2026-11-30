@@ -9,6 +9,10 @@ three styles.
 
 *Previews at 87 km/h / 54 mph – km/h on top, mph below; RSX, IS300, IS F, GT-R, Digital (made by `tools/make_dials.py`).*
 
+![Simulated drive](docs/drive.gif)
+
+*Simulated drive (0 → 128 → 0 km/h) with the watch's real timing: one GPS reading a second, the needle easing at 10 frames/s (`tools/animate_preview.py`).*
+
 - **RSX** (after the 2002–06 North American RSX cluster), for the ground – speed only.
   Silver face, red-lit numerals in a wide square-cut typeface (Michroma), long red ticks every
   20, medium every 10, fine every 2, thin red ring around the scale. Canada 0–220 km/h / US
@@ -121,5 +125,6 @@ source/faces/IsfFace.mc       IS F style
 source/faces/GtrFace.mc       GT-R style
 source/faces/DigitalFace.mc   Digital style
 tools/make_dials.py           renders the dial bitmaps and previews (Python + Pillow)
+tools/animate_preview.py      animated drive preview (docs/drive.gif)
 resources/drawables/          launcher icon and dial bitmaps
 ```
