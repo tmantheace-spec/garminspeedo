@@ -76,9 +76,9 @@ class ChronoFace extends GaugeFace {
             centeredText(dc, CX - 44, CY, Graphics.FONT_XTINY, "GPS");
         }
 
-        // Long thin red needle with a short tail
+        // Long thin orange-red needle with a short tail
         var a = angleFor(kmh(shownMs));
-        dc.setColor(0xFF0000, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(0xFF5500, Graphics.COLOR_TRANSPARENT);   // LIVE: CH_NEEDLE
         needle(dc, CX, CY, a, NEEDLE_LEN, NEEDLE_TAIL, 2.6, 0.9);
 
         // Centre cap: chrome ring, black cap

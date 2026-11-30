@@ -253,8 +253,10 @@ def red_live(cv, kmh, stale):
 
 
 # ================================================================ CHRONO
-# Charcoal bezel with rotated white numerals, orange track, ribbed silver
-# ring, champagne centre, three sub-dials. 270 deg sweep, 7:30 -> 4:30.
+# Near-black bezel with rotated white numerals, orange track, ribbed silver
+# ring, silver-white centre, three grey sub-dials. 270 deg sweep, 7:30 -> 4:30.
+# Drawn in two passes: solid fills (dithered to reach colours the screen
+# lacks), then everything else on top with clean, undithered edges.
 
 CH_START, CH_SWEEP, CH_MAX = 225.0, 270.0, 260.0   # LIVE (ChronoFace.mc)
 CH_NUM_R = 118.0
@@ -270,8 +272,10 @@ CH_SUBS = {                # LIVE: centres of the sub-dials
 }
 CH_NEEDLE_LEN = 114        # LIVE
 CH_NEEDLE_TAIL = 20        # LIVE
-CHAMPAGNE = (210, 210, 180, 255)
-CHARCOAL = (85, 85, 85, 255)
+FACE = (228, 228, 228, 255)        # silver-white centre (dithered)
+BEZEL = (40, 40, 40, 255)          # near-black charcoal bezel (dithered)
+SUBDIAL = (85, 85, 85, 255)        # sub-dials: lighter grey than the bezel
+CH_NEEDLE = (255, 85, 0, 255)      # orange-red, LIVE (0xFF5500)
 
 
 def ch_angle(v):
@@ -279,9 +283,12 @@ def ch_angle(v):
 
 
 def chrono_dial():
-    cv = Canvas()
-    cv.disc(C, C, 139.5, SILVER)                     # chrome edge
-    cv.disc(C, C, 137.5, CHARCOAL)                   # bezel
+    base = Canvas()
+    base.disc(C, C, 139.5, SILVER)                   # chrome edge
+    base.disc(C, C, 137.5, BEZEL)                    # bezel
+    base.disc(C, C, CH_RIB_IN - 1, FACE)             # centre
+
+    cv = Canvas.new_layer()
 
     # white numerals every 20 km/h, rotated along the bezel; dots at the 10s
     f = font(SAIRA_SC, CH_NUM_PX)
@@ -303,25 +310,24 @@ def chrono_dial():
         x, y = pol(C, C, CH_TRACK_R, ch_angle(i * 10))
         cv.disc(x, y, 2.0 if i % 2 == 0 else 1.3, ORANGE)
 
-    # bezel inner edge, ribbed chrome ring, champagne centre
-    cv.disc(C, C, CH_BEZEL_IN, BLACK)
-    cv.disc(C, C, CH_RIB_OUT, SILVER)
+    # thin silver line at the bezel's inner edge, then the ribbed chrome ring
+    cv.ring(C, C, CH_BEZEL_IN, 1.0, SILVER)
+    cv.ring(C, C, (CH_RIB_IN + CH_RIB_OUT) / 2, CH_RIB_OUT - CH_RIB_IN, SILVER)
     for k in range(0, 180):
         cv.bar(C, C, CH_RIB_IN + 0.5, CH_RIB_OUT - 1.0, k * 2.0 + 1.0, 0.55, GRAPHITE)
     cv.ring(C, C, CH_RIB_OUT - 0.3, 0.8, WHITE)
-    cv.disc(C, C, CH_RIB_IN, GRAPHITE)
-    cv.disc(C, C, CH_RIB_IN - 1, CHAMPAGNE)
+    cv.ring(C, C, CH_RIB_IN - 0.5, 1.0, GRAPHITE)
 
     sub_half(cv, *CH_SUBS["top"], labels=("0", "2", "4"), caption="GPS")
     sub_half(cv, *CH_SUBS["right"], labels=("0", "50", "100"), icon="battery")
     sub_clock(cv, *CH_SUBS["bottom"])
-    return cv
+    return base, cv
 
 
 def sub_face(cv, x, y):
     r = CH_SUB_R
     cv.disc(x, y, r + 1.8, SILVER)
-    cv.disc(x, y, r, CHARCOAL)
+    cv.disc(x, y, r, SUBDIAL)
 
 
 def sub_half(cv, x, y, labels, caption=None, icon=None):
@@ -388,7 +394,7 @@ def chrono_live(cv, kmh, stale, gps_q=4, batt=72, clock=(10, 42)):
         cv.text(C - 44, C, "GPS", font(SAIRA_SC, 11), RED)
 
     a = ch_angle(kmh)
-    needle(cv, C, C, a, CH_NEEDLE_LEN, CH_NEEDLE_TAIL, 2.6, 0.9, RED)
+    needle(cv, C, C, a, CH_NEEDLE_LEN, CH_NEEDLE_TAIL, 2.6, 0.9, CH_NEEDLE)
     cv.disc(C, C, 9.5, SILVER)
     cv.disc(C, C, 7.5, BLACK)
     cv.disc(C, C, 2.0, GRAPHITE)
@@ -396,20 +402,17 @@ def chrono_live(cv, kmh, stale, gps_q=4, batt=72, clock=(10, 42)):
 
 # ================================================================ output
 
-def chrono_dither_mask():
-    """Dither only the champagne centre (not the sub-dials)."""
-    m = Image.new("L", (N, N), 0)
-    d = ImageDraw.Draw(m)
-    r = CH_RIB_IN - 2
-    d.ellipse([C - r, C - r, C + r, C + r], fill=255)
-    for x, y in CH_SUBS.values():
-        q = CH_SUB_R + 3
-        d.ellipse([x - q, y - q, x + q, y + q], fill=0)
-    return m
+def two_pass(base, overlay):
+    """Dither the solid fills, then lay the artwork over them and snap that
+    to the nearest palette colour, so text and edges stay crisp."""
+    img = base.to_watch(Image.new("L", (N, N), 255)).convert("RGBA")
+    top = overlay.img.convert("RGBa").resize((N, N), Image.LANCZOS).convert("RGBA")
+    img.alpha_composite(top)
+    return quantize(img.convert("RGB"))
 
 
-def save_resource(cv, name, mask=None):
-    img = cv.to_watch(mask)
+def save_resource(cv, name):
+    img = two_pass(*cv) if isinstance(cv, tuple) else cv.to_watch()
     path = os.path.join(DRAW_OUT, name)
     img.save(path)
     return img
@@ -438,7 +441,7 @@ def main():
     os.makedirs(DOC_OUT, exist_ok=True)
 
     red = save_resource(red_dial(), "dial_red.png")
-    chrono = save_resource(chrono_dial(), "dial_chrono.png", chrono_dither_mask())
+    chrono = save_resource(chrono_dial(), "dial_chrono.png")
 
     shots = {
         "preview-red.png": preview(red, lambda cv: red_live(cv, kmh, False)),

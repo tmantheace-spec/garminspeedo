@@ -13,10 +13,10 @@ three styles.
   wide square-cut typeface (Michroma), long red ticks every 20, short every 10, thin red ring
   around the scale. 0–180 km/h; the needle rests straight down at 0 against a stop pin and
   sweeps 270° clockwise under a big dark hub. An amber "GPS" lamp lights when there's no fix.
-- **Chrono** (after the 2001–05 IS300 cluster) – charcoal bezel with white numerals every
-  20 km/h set along the ring (upside down at the bottom, like the original), white dots at
-  the 10s, an orange dotted track, ribbed chrome ring and champagne centre. 0–260 km/h,
-  270° sweep from 7:30 to 4:30, long thin red needle. Three sub-dials sweep their left half
+- **Chrono** (after the 2001–05 IS300 km/h cluster) – near-black bezel with white numerals
+  every 20 km/h set along the ring (upside down at the bottom, like the original), white dots
+  at the 10s, an orange dotted track, thin silver edge, ribbed chrome ring, silver-white centre
+  and grey sub-dials. 0–260 km/h, 270° sweep from 7:30 to 4:30, long thin orange-red needle. Three sub-dials sweep their left half
   like the originals:
   - top: GPS signal strength (0–4)
   - right: watch battery (0–100 %)
@@ -31,8 +31,8 @@ instead of jumping. With no fix, the needle drops to 0.
 
 The static dial artwork (ticks, numerals, rings, sub-dial faces) is pre-rendered by
 `tools/make_dials.py` into `resources/drawables/dial_*.png`, already reduced to the
-watch's 64-colour palette. That allows real typefaces, rotated numerals and a dithered
-champagne face. The watch draws the bitmap, then only the moving parts (needles, hubs,
+watch's 64-colour palette. That allows real typefaces, rotated numerals and dithered
+fills for colours the screen doesn't have (the Chrono's dark bezel and silver-white face). The watch draws the bitmap, then only the moving parts (needles, hubs,
 sub-dial hands). After changing the script:
 
 ```
