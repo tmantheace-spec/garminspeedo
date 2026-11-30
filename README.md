@@ -37,7 +37,7 @@ three styles.
   240° sweep from 8 to 4 o'clock. Canada 0–320 km/h / US 0–200 MPH. The fuel gauge set into
   the bottom of the dial shows your **Body Battery** (E = 0, F = 100); its needle hides if the
   watch has no reading.
-- **GT-R** (after the R35 Nissan GT-R cluster) – carbon twill out to a thin dark bezel, white
+- **GT-R** (after the standard R35 Nissan GT-R cluster) – plain black face out to a thin dark bezel, white
   wedge ticks, white Barlow numerals, small dark hub with a bright rim, glowing orange-red
   needle, 286° sweep from 4 o'clock. JDM 0–340 km/h – numerals evenly spaced but
   stepping 20s to 100 then 30s to 340, as on the car – or US 0–220 MPH.

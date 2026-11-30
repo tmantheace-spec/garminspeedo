@@ -581,9 +581,9 @@ def isf_live(cv, value, mx, stale, batt=68):  # batt = Body Battery 0-100
 
 
 # ================================================================ GT-R
-# R35 Nissan GT-R. Carbon twill across the whole dial out to a thin dark
-# bezel, white wedge ticks on the carbon, white numerals, small dark hub with
-# a bright rim, glowing orange-red needle. 0 at 4 o'clock, 286 deg clockwise.
+# R35 Nissan GT-R (standard car). Plain black face out to a thin dark bezel,
+# white wedge ticks, white numerals, small dark hub with a bright rim,
+# glowing orange-red needle. 0 at 4 o'clock, 286 deg clockwise.
 # JDM km/h dial: 0-340, numerals evenly spaced but the scale steps 20s to 100
 # then 30s to 340, so it is not linear. US dial: 0-220 MPH.
 
@@ -679,8 +679,9 @@ def gtr_dial(kind="metric"):
 
 
 def gtr_to_watch(cv):
-    img = cv.to_watch()
-    return carbon(img, C, C, GTR_FACE_R - 1.0)
+    # Plain dark face, as on the standard car. carbon() above is kept for
+    # reference (it's the NISMO / later-model look) but not used.
+    return cv.to_watch()
 
 
 def gtr_live(cv, value, kind, stale):

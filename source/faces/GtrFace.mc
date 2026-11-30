@@ -2,7 +2,7 @@ import Toybox.Graphics;
 import Toybox.Lang;
 
 // "GT-R": R35 Nissan GT-R. Dials: dial_gtr.png (JDM, 0-340 km/h) and
-// dial_gtr_mph.png (US, 0-220 MPH). Carbon twill out to a thin dark bezel,
+// dial_gtr_mph.png (US, 0-220 MPH). Plain black face out to a thin dark bezel,
 // white wedge ticks, small dark hub with a bright rim, glowing orange-red
 // needle. 0 at 4 o'clock, 286 degrees clockwise to full scale.
 //
