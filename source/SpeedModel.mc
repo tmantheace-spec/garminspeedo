@@ -68,10 +68,9 @@ class SpeedModel {
 
     function initialize() {
         units = loadIndex("units", UNITS_COUNT, UNITS_KMH);
-        face = loadIndex("display", FACE_COUNT, FACE_RED);
-        if (digitalOnly()) {
-            face = FACE_DIGITAL;
-        }
+        // Always open on the first style (RSX); Digital if the chosen unit
+        // has no gauge dials.
+        face = digitalOnly() ? FACE_DIGITAL : FACE_RED;
     }
 
     private function loadIndex(key as String, count as Number, fallback as Number) as Number {
@@ -313,9 +312,8 @@ class SpeedModel {
     function cycleUnits(step as Number) as Void {
         units = (units + step + UNITS_COUNT) % UNITS_COUNT;
         Application.Storage.setValue("units", units);
-        if (digitalOnly() && face != FACE_DIGITAL) {
+        if (digitalOnly()) {
             face = FACE_DIGITAL;
-            Application.Storage.setValue("display", face);
         }
     }
 
@@ -345,7 +343,6 @@ class SpeedModel {
         } else {
             face = (face + step + FACE_COUNT) % FACE_COUNT;
         }
-        Application.Storage.setValue("display", face);
     }
 
     function resetMax() as Void {

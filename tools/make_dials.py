@@ -849,19 +849,19 @@ def main():
         img.save(os.path.join(DOC_OUT, name))
         imgs.append(img)
 
-    # home-screen thumbnails: every style in both units, needle mid-scale
+    # home-screen thumbnails: every style in both units, at rest (0)
     thumbs = [
-        thumbnail(composite(dials["red"], lambda cv: red_live(cv, kmh, RS_MAX["metric"], False)), "thumb_red.png"),
-        thumbnail(composite(dials["chrono"], lambda cv: chrono_live(cv, kmh, CH_MAX["metric"], False)), "thumb_chrono.png"),
-        thumbnail(composite(dials["isf"], lambda cv: isf_live(cv, kmh, ISF_MAX["metric"], False)), "thumb_isf.png"),
-        thumbnail(composite(dials["gtr"], lambda cv: gtr_live(cv, kmh, "metric", False)), "thumb_gtr.png"),
-        thumbnail(digital_raw(kmh, "km/h", 112.0), "thumb_digital.png"),
+        thumbnail(composite(dials["red"], lambda cv: red_live(cv, 0, RS_MAX["metric"], False)), "thumb_red.png"),
+        thumbnail(composite(dials["chrono"], lambda cv: chrono_live(cv, 0, CH_MAX["metric"], False)), "thumb_chrono.png"),
+        thumbnail(composite(dials["isf"], lambda cv: isf_live(cv, 0, ISF_MAX["metric"], False)), "thumb_isf.png"),
+        thumbnail(composite(dials["gtr"], lambda cv: gtr_live(cv, 0, "metric", False)), "thumb_gtr.png"),
+        thumbnail(digital_raw(0.0, "km/h", 0.0), "thumb_digital.png"),
     ]
-    thumbnail(composite(dials["red_mph"], lambda cv: red_live(cv, mph, RS_MAX["us"], False)), "thumb_red_mph.png")
-    thumbnail(composite(dials["chrono_mph"], lambda cv: chrono_live(cv, mph, CH_MAX["us"], False)), "thumb_chrono_mph.png")
-    thumbnail(composite(dials["isf_mph"], lambda cv: isf_live(cv, mph, ISF_MAX["us"], False)), "thumb_isf_mph.png")
-    thumbnail(composite(dials["gtr_mph"], lambda cv: gtr_live(cv, mph, "us", False)), "thumb_gtr_mph.png")
-    thumbnail(digital_raw(mph, "mph", 112.0 / KMH_PER_MPH), "thumb_digital_mph.png")
+    thumbnail(composite(dials["red_mph"], lambda cv: red_live(cv, 0, RS_MAX["us"], False)), "thumb_red_mph.png")
+    thumbnail(composite(dials["chrono_mph"], lambda cv: chrono_live(cv, 0, CH_MAX["us"], False)), "thumb_chrono_mph.png")
+    thumbnail(composite(dials["isf_mph"], lambda cv: isf_live(cv, 0, ISF_MAX["us"], False)), "thumb_isf_mph.png")
+    thumbnail(composite(dials["gtr_mph"], lambda cv: gtr_live(cv, 0, "us", False)), "thumb_gtr_mph.png")
+    thumbnail(digital_raw(0.0, "mph", 0.0), "thumb_digital_mph.png")
     homes = [home_preview(t, i, "km/h", gps_ok=(i != 0)) for i, t in enumerate(thumbs)]
     hw, hh = homes[0].size
     hsheet = Image.new("RGB", (hw * 5, hh), (24, 24, 24))

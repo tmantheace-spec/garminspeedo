@@ -90,7 +90,7 @@ The app opens on a home screen: GPS starts straight away and the status line tur
 
 | Button | Action |
 | --- | --- |
-| UP / DOWN (or swipe) | Browse styles (remembered) |
+| UP / DOWN (or swipe) | Browse styles (always opens on RSX) |
 | START (or tap) | Open the selected gauge |
 | Hold UP | Settings: Units, Display, Reset max speed |
 | BACK | Asks "Exit Speedo?", then exits (GPS turns off) |
