@@ -2,7 +2,7 @@ import Toybox.Graphics;
 import Toybox.Lang;
 
 // "Red Sport": silver dial with red-lit markings (dial bitmap: dial_red.png).
-// 0-180 km/h. The needle rests pointing straight down at 0 and sweeps 280
+// 0-180 km/h. The needle rests pointing straight down at 0 and sweeps 270
 // degrees clockwise; a large dark hub covers its base.
 class RedFace extends GaugeFace {
     const CX = 140;
@@ -13,7 +13,7 @@ class RedFace extends GaugeFace {
     function initialize() {
         GaugeFace.initialize();
         startDeg = -90.0;      // LIVE: RS_START
-        sweepDeg = 280.0;      // LIVE: RS_SWEEP
+        sweepDeg = 270.0;      // LIVE: RS_SWEEP
         maxKmh = 180.0;        // LIVE: RS_MAX
     }
 

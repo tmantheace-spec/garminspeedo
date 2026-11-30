@@ -12,7 +12,7 @@ three styles.
 - **Red Sport** (after the 2002–06 RSX / DC5 cluster) – silver face, red-lit numerals in a
   wide square-cut typeface (Michroma), long red ticks every 20, short every 10, thin red ring
   around the scale. 0–180 km/h; the needle rests straight down at 0 against a stop pin and
-  sweeps 280° clockwise under a big dark hub. An amber "GPS" lamp lights when there's no fix.
+  sweeps 270° clockwise under a big dark hub. An amber "GPS" lamp lights when there's no fix.
 - **Chrono** (after the 2001–05 IS300 cluster) – charcoal bezel with white numerals every
   20 km/h set along the ring (upside down at the bottom, like the original), white dots at
   the 10s, an orange dotted track, ribbed chrome ring and champagne centre. 0–260 km/h,

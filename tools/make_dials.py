@@ -177,13 +177,13 @@ ORANGE = (255, 170, 0, 255)
 # ================================================================ RED SPORT
 # Silver face, red-lit markings. 0 at 6 o'clock, 280 deg clockwise sweep.
 
-RS_START, RS_SWEEP, RS_MAX = -90.0, 280.0, 180.0     # LIVE (RedFace.mc)
+RS_START, RS_SWEEP, RS_MAX = -90.0, 270.0, 180.0     # LIVE (RedFace.mc)
 RS_FACE_R = 137
 RS_RING_R = 126.5          # thin red ring along the outside of the scale
 RS_MAJOR = (126.5, 111.0, 4.5)   # outer r, inner r, width  (every 20)
 RS_MINOR = (126.5, 118.0, 2.5)   # every 10
-RS_NUM_R = 91.0
-RS_NUM_PX = 16.5           # Michroma size (it is a very wide face)
+RS_NUM_GAP = 5.0          # gap between numerals and the major ticks
+RS_NUM_PX = 15.0           # Michroma size (it is a very wide face)
 RS_HUB_R = 36              # LIVE
 RS_NEEDLE_LEN = 117        # LIVE
 RS_PIN = (5.0, 74.0)       # deg past 0, radius
@@ -206,18 +206,25 @@ def red_dial():
         o, n, w = RS_MAJOR if i % 2 == 0 else RS_MINOR
         red.bar(C, C, n, o, a, w, RED)
     f = font(MICHROMA, RS_NUM_PX)
+    last = None
     for i in range(0, 10):
         v = i * 20
+        s = "%d" % v
         a = rs_angle(v)
-        r = RS_NUM_R
         if i == 0:
             a += 12.0          # "0" sits beside the resting needle
-            r = 100.0
+        # Keep each number's outer edge a fixed gap inside the major ticks,
+        # so wide numbers at 3 and 9 o'clock don't run into them.
+        l, t, r_, b = f.getbbox(s, stroke_width=int(0.6 * SS))
+        hw, hh = (r_ - l) / SS / 2, (b - t) / SS / 2
+        reach = hw * abs(math.cos(math.radians(a))) + hh * abs(math.sin(math.radians(a)))
+        r = RS_MAJOR[1] - RS_NUM_GAP - reach
         x, y = pol(C, C, r, a)
-        red.text(x, y, "%d" % v, f, RED, stroke=0.6)
+        red.text(x, y, s, f, RED, stroke=0.6)
+        last = (x, y)
     # "km/h" tucked under 180, like the original
-    x, y = pol(C, C, RS_NUM_R, rs_angle(RS_MAX))
-    red.text(x - 3, y + 17, "km/h", font(MICHROMA, 9.5), RED, stroke=0.3)
+    x, y = last
+    red.text(x, y + 15, "km/h", font(MICHROMA, 9.5), RED, stroke=0.3)
 
     cv.glow_from(red, radius=2.0, strength=0.45, color=(255, 40, 40))
     cv.over(red)
