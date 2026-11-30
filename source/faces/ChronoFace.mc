@@ -3,8 +3,8 @@ import Toybox.Lang;
 import Toybox.Math;
 
 // "IS300": watch-style dial, set up for flying. Dials: dial_chrono.png
-// (0-260 km/h) and dial_chrono_mph.png (US: 0-160 MPH with an orange km/h
-// inner scale). 270 degree sweep from 7:30 round to 4:30. Sub-dials:
+// (0-260 km/h) and dial_chrono_mph.png (US: 0-160 MPH). Each shows only
+// its own unit. 270 degree sweep from 7:30 round to 4:30. Sub-dials:
 //   top    - GPS signal (0..4), sweeps the left half like the original
 //   right  - three-pointer altimeter in feet, read like a Cessna's
 //   bottom - compass, N up, needle points the direction of travel

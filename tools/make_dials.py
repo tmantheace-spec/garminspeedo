@@ -9,7 +9,7 @@ Outputs
   resources/drawables/dial_red.png        RSX dial, km/h (fenix 7X Pro, 280x280)
   resources/drawables/dial_red_mph.png    RSX dial, US MPH
   resources/drawables/dial_chrono.png     IS300 dial, km/h
-  resources/drawables/dial_chrono_mph.png IS300 dial, US MPH (with km/h inner scale)
+  resources/drawables/dial_chrono_mph.png IS300 dial, US MPH
   docs/preview-*.png, docs/previews.png dial + needles, as the watch shows them
 
 Geometry constants marked "LIVE" are mirrored in source/faces/*.mc. Change
@@ -316,24 +316,12 @@ def chrono_dial(kind="metric"):
     x, y = pol(C, C, CH_NUM_R + 1, a)
     cv.text(x, y, "MPH" if kind == "us" else "km/h", font(SAIRA_SC, 13), WHITE, rot=a - 90.0)
 
-    if kind == "us":
-        # US cluster: orange km/h scale inside, numerals every 20, dots between
-        fo = font(SAIRA_SC, 11)
-        for i in range(1, 27):
-            a = ch_angle(i * 10 / KMH_PER_MPH, mx, clamp=False)
-            x, y = pol(C, C, CH_TRACK_R, a)
-            if i % 2 == 0:
-                cv.text(x, y, "%d" % (i * 10), fo, ORANGE, rot=a - 90.0)
-            else:
-                cv.disc(x, y, 1.3, ORANGE)
-        a = ch_angle(260 / KMH_PER_MPH, mx, clamp=False) - 14.0
-        x, y = pol(C, C, CH_TRACK_R, a)
-        cv.text(x, y, "km/h", font(SAIRA_SC, 10), ORANGE, rot=a - 90.0)
-    else:
-        # km/h-only dial: orange track of dots, bigger at every 20
-        for i in range(0, 27):
-            x, y = pol(C, C, CH_TRACK_R, ch_angle(i * 10, mx))
-            cv.disc(x, y, 2.0 if i % 2 == 0 else 1.3, ORANGE)
+    # orange inner track: dots only (the gauge shows just the chosen unit).
+    # km/h dial: every 10, bigger at 20s.  MPH dial: every 5, bigger at 10s.
+    step = 5 if kind == "us" else 10
+    for i in range(0, int(mx / step) + 1):
+        x, y = pol(C, C, CH_TRACK_R, ch_angle(i * step, mx))
+        cv.disc(x, y, 2.0 if i % 2 == 0 else 1.3, ORANGE)
 
     # thin silver line at the bezel's inner edge, then the ribbed chrome ring
     cv.ring(C, C, CH_BEZEL_IN, 1.0, SILVER)
