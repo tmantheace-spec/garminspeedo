@@ -524,15 +524,15 @@ def isf_dial(kind="metric"):
             cv.bar(C, C, ISF_TICK_OUT - 4.0, ISF_TICK_OUT, a, 1.0, WHITE)
 
     # numerals (no "0": the resting needle sits on it, as on the car)
-    big = font(SAIRA, 17)
-    small = font(SAIRA, 12)
-    edge = ISF_TICK_OUT - ISF_MAJOR_LEN - 5.0
+    big = font(SAIRA, 16)
+    small = font(SAIRA, 11)
+    edge = ISF_TICK_OUT - ISF_MAJOR_LEN - 4.0
     for v in range(20, int(mx) + 1, 20):
         a = isf_angle(v, mx)
         f = big if (not metric or v % 40 == 20) else small
         sv = "%d" % v
-        # small km/h numerals sit further in, clear of their big neighbours
-        r = inset_radius(f, sv, a, edge if f is big else edge - 26.0)
+        # small km/h numerals share the ring with the big ones, a touch inside
+        r = inset_radius(f, sv, a, edge if f is big else edge - 3.0)
         x, y = pol(C, C, r, a)
         cv.text(x, y, sv, f, WHITE)
 
@@ -581,18 +581,20 @@ def isf_live(cv, value, mx, stale, batt=68):  # batt = Body Battery 0-100
 
 
 # ================================================================ GT-R
-# R35 Nissan GT-R. Carbon-weave face, charcoal tick ring with raised silver
-# ticks, white numerals, big black hub, red needle with a white centre line.
-# 0 at 4 o'clock, 286 deg clockwise to full scale at 1:30.
-# JDM km/h dial: 0-340, numerals evenly spaced but the scale changes step at
-# 100 (20s below, 30s above), so it is not linear. US dial: 0-220 MPH.
+# R35 Nissan GT-R. Carbon twill across the whole dial out to a thin dark
+# bezel, white wedge ticks on the carbon, white numerals, small dark hub with
+# a bright rim, glowing orange-red needle. 0 at 4 o'clock, 286 deg clockwise.
+# JDM km/h dial: 0-340, numerals evenly spaced but the scale steps 20s to 100
+# then 30s to 340, so it is not linear. US dial: 0-220 MPH.
 
 GTR_START, GTR_SWEEP = -30.0, 286.0             # LIVE (GtrFace.mc)
 GTR_MAX = {"metric": 340.0, "us": 220.0}        # LIVE
-GTR_BEZEL_IN = 131.0       # thick dark outer bezel from here to the edge
-GTR_RING_IN = 108.0        # sloped tick ring between this and the bezel
-GTR_HUB_R = 19                                  # LIVE
-GTR_NEEDLE_LEN = 113                            # LIVE
+GTR_FACE_R = 132.0         # carbon face out to here, then the bezel
+GTR_TICK_OUT = 130.0
+GTR_MAJOR_IN = 116.0
+GTR_MINOR_IN = 123.0
+GTR_HUB_R = 15                                  # LIVE
+GTR_NEEDLE_LEN = 118                            # LIVE
 GTR_KMH_LABELS = [0, 20, 40, 60, 80, 100, 130, 160, 190, 220, 250, 280, 310, 340]
 GTR_KMH_BIG = {20, 60, 100, 160, 220, 280, 340}
 
@@ -612,7 +614,8 @@ def gtr_angle(v, kind):
 
 
 def carbon(img, cx, cy, r):
-    """Twill carbon-fibre texture on the pure-black pixels of a disc."""
+    """2x2 twill carbon fibre on the pure-black pixels of a disc: 4 px tows
+    whose direction steps one cell per row, giving the diagonal weave."""
     px = img.load()
     for y in range(int(cy - r), int(cy + r) + 1):
         for x in range(int(cx - r), int(cx + r) + 1):
@@ -621,15 +624,9 @@ def carbon(img, cx, cy, r):
             if px[x, y] != (0, 0, 0):
                 continue
             bx, by = x // 4, y // 4
-            # 4x4 tows alternate horizontal / vertical, stepping one cell
-            # per row for the diagonal of a 2x2 twill; a short sheen line
-            # on each tow keeps it subtle behind the numerals
-            horiz = ((bx - by) % 2) == 0
-            if horiz:
-                on = (y % 4 == 1) and (x % 4 in (1, 2))
-            else:
-                on = (x % 4 == 1) and (y % 4 in (1, 2))
-            if on:
+            horiz = ((bx + by) % 4) < 2
+            band = (y % 4 in (1, 2)) if horiz else (x % 4 in (1, 2))
+            if band:
                 px[x, y] = (85, 85, 85)
     return img
 
@@ -643,40 +640,24 @@ def wedge(cv, cx, cy, r_in, r_out, deg, w_in, w_out, fill):
     cv.poly([pt(r_in, w_in / 2), pt(r_out, w_out / 2), pt(r_out, -w_out / 2), pt(r_in, -w_in / 2)], fill)
 
 
-def gtr_tick(cv, deg, r_in, r_out, w_in, w_out):
-    """Raised silver tick, lit along one edge and shadowed on the other."""
-    wedge(cv, C, C, r_in, r_out, deg, w_in, w_out, SILVER)
-    wedge(cv, C, C, r_in + 0.5, r_out - 0.5, deg + 0.0, w_in * 0.35, w_out * 0.35, WHITE)
-    # shadow edge: a thin dark sliver on the clockwise side
-    a = math.radians(deg)
-    c, s_ = math.cos(a), math.sin(a)
-    def pt(r, h):
-        return (C + c * r + s_ * h, C - s_ * r + c * h)
-    cv.poly([pt(r_in, -w_in / 2), pt(r_out, -w_out / 2), pt(r_out, -w_out / 2 + 0.9),
-             pt(r_in, -w_in / 2 + 0.6)], GRAPHITE)
-
-
 def gtr_dial(kind="metric"):
     metric = kind == "metric"
-    base = Canvas()
-    base.disc(C, C, 139.5, BLACK)                # thick black outer bezel
-    base.disc(C, C, GTR_BEZEL_IN, GRAPHITE)      # charcoal tick ring
-    base.disc(C, C, GTR_RING_IN, BLACK)          # face (carbon added at the end)
-
-    cv = Canvas.new_layer()
-    cv.ring(C, C, 139.0, 1.0, SILVER)             # thin bright edge on the bezel
-    cv.ring(C, C, GTR_BEZEL_IN - 0.6, 1.2, BLACK)  # step down into the tick ring
-    cv.ring(C, C, GTR_RING_IN + 1.0, 2.0, SILVER)  # lit inner lip of the ring
+    cv = Canvas()
+    # thin dark bezel with a faint lit edge, then the carbon face
+    cv.disc(C, C, 139.5, GRAPHITE)
+    cv.ring(C, C, 136.0, 3.0, BLACK)
+    cv.disc(C, C, GTR_FACE_R + 1.2, GRAPHITE)
+    cv.disc(C, C, GTR_FACE_R, BLACK)
 
     labels = GTR_KMH_LABELS if metric else list(range(0, 221, 20))
     for v0, v1 in zip(labels, labels[1:]):
-        gtr_tick(cv, gtr_angle((v0 + v1) / 2.0, kind), 118.0, GTR_BEZEL_IN - 2.0, 1.6, 3.4)
+        wedge(cv, C, C, GTR_MINOR_IN, GTR_TICK_OUT, gtr_angle((v0 + v1) / 2.0, kind), 1.4, 2.6, WHITE)
     for v in labels:
-        gtr_tick(cv, gtr_angle(v, kind), GTR_RING_IN + 1.5, GTR_BEZEL_IN - 2.0, 2.2, 6.2)
+        wedge(cv, C, C, GTR_MAJOR_IN, GTR_TICK_OUT, gtr_angle(v, kind), 2.0, 4.6, WHITE)
 
-    big = font(BARLOW, 21)
-    small = font(BARLOW, 15)
-    edge = GTR_RING_IN - 6.0
+    big = font(BARLOW, 20)
+    small = font(BARLOW, 14.5)
+    edge = GTR_MAJOR_IN - 5.0
     unit_at = None
     for v in labels:
         a = gtr_angle(v, kind)
@@ -685,32 +666,38 @@ def gtr_dial(kind="metric"):
         sv = "%d" % v
         r = inset_radius(f, sv, a, edge if isbig else edge - 1.0)
         x, y = pol(C, C, r, a)
+        # thin black outline keeps the numerals clear of the carbon weave
+        cv.text(x, y, sv, f, BLACK, stroke=1.6)
         cv.text(x, y, sv, f, WHITE)
         if v == (280 if metric else 180):
             unit_at = (x, y)
     x, y = unit_at
-    cv.text(x, y + 16, "km/h" if metric else "MPH", font(BARLOW_M, 10.5), WHITE)
-    return base, cv
+    unit = "km/h" if metric else "MPH"
+    cv.text(x, y + 15, unit, font(BARLOW_M, 10), BLACK, stroke=1.4)
+    cv.text(x, y + 15, unit, font(BARLOW_M, 10), WHITE)
+    return cv
 
 
-def gtr_to_watch(layers):
-    img = two_pass(*layers)
-    return carbon(img, C, C, GTR_RING_IN - 1.5)
+def gtr_to_watch(cv):
+    img = cv.to_watch()
+    return carbon(img, C, C, GTR_FACE_R - 1.0)
 
 
 def gtr_live(cv, value, kind, stale):
     """Mirror of GtrFace.drawLive (approximate, for previews)."""
     if stale:
+        cv.rect(C + 50 - 15, C + 16 - 8, 30, 16, fill=BLACK)
         cv.text(C + 50, C + 16, "GPS", font(BARLOW, 12), AMBER)
     a = gtr_angle(value, kind)
-    needle(cv, C, C, a, GTR_NEEDLE_LEN, 0, 4.0, 1.4, DKRED)
-    needle(cv, C, C, a, GTR_NEEDLE_LEN - 1, 0, 3.0, 1.0, RED)
-    needle(cv, C, C, a, GTR_NEEDLE_LEN - 9, 0, 0.7, 0.5, WHITE)
-    # glossy black hub with a highlight along its upper-left edge
-    cv.disc(C, C, GTR_HUB_R + 1.5, GRAPHITE)
+    # glowing orange-red needle: red edge, orange body, pale core
+    needle(cv, C, C, a, GTR_NEEDLE_LEN, 0, 4.2, 1.5, RED)
+    needle(cv, C, C, a, GTR_NEEDLE_LEN - 1, 0, 3.0, 1.0, (255, 85, 0, 255))
+    needle(cv, C, C, a, GTR_NEEDLE_LEN - 8, 0, 0.8, 0.5, (255, 170, 85, 255))
+    # small dark hub with a bright rim
+    cv.disc(C, C, GTR_HUB_R + 1.6, SILVER)
     cv.disc(C, C, GTR_HUB_R, BLACK)
-    cv.arc(C, C, GTR_HUB_R - 3, 2.0, 160.0, 70.0, SILVER)
-    cv.disc(C, C, 4, (40, 40, 40, 255))
+    cv.ring(C, C, GTR_HUB_R - 5, 1.0, GRAPHITE)
+
 
 # ================================================================ DIGITAL
 # Approximation of DigitalFace.mc for the preview sheet only (the watch uses

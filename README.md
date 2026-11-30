@@ -11,7 +11,7 @@ three styles.
 
 ![Simulated drive](docs/drive.gif)
 
-*Simulated drive (0 → 128 → 0 km/h) with the watch's real timing: one GPS reading a second, the needle easing at 10 frames/s (`tools/animate_preview.py`).*
+*Simulated drive (0 → 128 → 0 km/h) with the watch's real needle motion at 20 frames/s (`tools/animate_preview.py`).*
 
 - **RSX** (after the 2002–06 North American RSX cluster), for the ground – speed only.
   Silver face, red-lit numerals in a wide square-cut typeface (Michroma), long red ticks every
@@ -37,17 +37,20 @@ three styles.
   240° sweep from 8 to 4 o'clock. Canada 0–320 km/h / US 0–200 MPH. The fuel gauge set into
   the bottom of the dial shows your **Body Battery** (E = 0, F = 100); its needle hides if the
   watch has no reading.
-- **GT-R** (after the R35 Nissan GT-R cluster) – carbon-weave face, charcoal tick ring with
-  raised silver wedge ticks, white Barlow numerals, big glossy black hub, red needle with a
-  white centre line, 286° sweep from 4 o'clock. JDM 0–340 km/h – numerals evenly spaced but
+- **GT-R** (after the R35 Nissan GT-R cluster) – carbon twill out to a thin dark bezel, white
+  wedge ticks, white Barlow numerals, small dark hub with a bright rim, glowing orange-red
+  needle, 286° sweep from 4 o'clock. JDM 0–340 km/h – numerals evenly spaced but
   stepping 20s to 100 then 30s to 340, as on the car – or US 0–220 MPH.
 - **Digital** – big number, units, max speed, GPS bars and clock.
 
 Each analog gauge has a km/h dial and a US MPH dial: pick mph in the menu and both switch
 to the American version. Each dial shows only the selected unit. m/s and km/min only apply to the Digital display: choosing either switches to Digital,
-and the gauges can't be selected until you go back to km/h or mph. The gauges show speed with the needle only. Between GPS
-updates (one per second) the needle eases to the new value at 10 frames/s, so it sweeps
-instead of jumping. With no fix, the needle drops to 0.
+and the gauges can't be selected until you go back to km/h or mph. The gauges show speed with the needle only.
+
+**Needle motion.** GPS gives one speed a second. Each reading is ramped in over the following
+second, and the needle follows that ramp like a real needle on a critically damped spring, at
+20 frames/s, so it moves smoothly with no steps, jumps or overshoot. When it settles the app
+drops back to one redraw a second. With no fix, the needle glides back to 0.
 
 ### How the dials are made
 
