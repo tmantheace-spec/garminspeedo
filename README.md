@@ -7,41 +7,51 @@ three styles.
 
 ![Previews](docs/previews.png)
 
-Approximate previews (top: at 87 km/h; bottom: no GPS fix). Regenerate with
-`python3 tools/render_preview.py [km/h]`; the simulator is the real thing.
+*Previews at 87 km/h (top) and with no GPS fix (bottom), made by `tools/make_dials.py`.*
 
-- **Red Sport** – silver dial with red-lit numerals, ticks and needle. The needle rests
-  pointing down at 0 and sweeps 280° clockwise under a big dark hub. A "GPS" warning lamp
-  lights in the lower right when there's no fix.
-- **Chrono** – watch-style dial: charcoal bezel with big white numerals, a smaller orange
-  second scale (m/s when the main unit is km/h, km/h otherwise), ribbed silver ring, cream
-  centre and three dark sub-dials:
-  - top: GPS signal strength
-  - right: watch battery
+- **Red Sport** (after the 2002–06 RSX / DC5 cluster) – silver face, red-lit numerals in a
+  wide square-cut typeface (Michroma), long red ticks every 20, short every 10, thin red ring
+  around the scale. 0–180 km/h; the needle rests straight down at 0 against a stop pin and
+  sweeps 280° clockwise under a big dark hub. An amber "GPS" lamp lights when there's no fix.
+- **Chrono** (after the 2001–05 IS300 cluster) – charcoal bezel with white numerals every
+  20 km/h set along the ring (upside down at the bottom, like the original), white dots at
+  the 10s, an orange dotted track, ribbed chrome ring and champagne centre. 0–260 km/h,
+  270° sweep from 7:30 to 4:30, long thin red needle. Three sub-dials sweep their left half
+  like the originals:
+  - top: GPS signal strength (0–4)
+  - right: watch battery (0–100 %)
   - bottom: time of day
 - **Digital** – big number, units, max speed, GPS bars and clock.
 
-The analog styles show speed with the needle only; there's no number in the middle.
-Between GPS updates (one per second) the needle eases to the new value at 10 frames/s,
-so it sweeps instead of jumping. With no fix, the needle drops to 0.
+The analog gauges are always km/h and show speed with the needle only. Between GPS
+updates (one per second) the needle eases to the new value at 10 frames/s, so it sweeps
+instead of jumping. With no fix, the needle drops to 0.
 
-## Units
+### How the dials are made
 
-km/h (default), m/s and km/min. Change them in the menu (START). The gauge scales adjust
-to the unit you pick:
+The static dial artwork (ticks, numerals, rings, sub-dial faces) is pre-rendered by
+`tools/make_dials.py` into `resources/drawables/dial_*.png`, already reduced to the
+watch's 64-colour palette. That allows real typefaces, rotated numerals and a dithered
+champagne face. The watch draws the bitmap, then only the moving parts (needles, hubs,
+sub-dial hands). After changing the script:
 
-| Unit | Red Sport | Chrono |
-| --- | --- | --- |
-| km/h | 0–180 | 0–240 |
-| m/s | 0–50 | 0–70 |
-| km/min | 0–3 | 0–4 |
+```
+python3 tools/make_dials.py [km/h]
+```
+
+Geometry marked `LIVE` in the script is mirrored in `source/faces/*.mc`.
+Fonts: Michroma and Saira Semi Condensed (SIL Open Font License, in `tools/fonts/`).
+
+## Units (Digital style)
+
+km/h (default), m/s and km/min. Change them in the menu (START → Digital units).
 
 ## Controls
 
 | Button | Action |
 | --- | --- |
 | UP / DOWN (or swipe) | Switch display style (remembered) |
-| START (or hold UP) | Menu: Units, Display, Reset max speed |
+| START (or hold UP) | Menu: Digital units, Display, Reset max speed |
 | BACK | Exit (GPS turns off) |
 
 ## Why it's accurate
@@ -80,9 +90,10 @@ source/SpeedoApp.mc           app entry; starts/stops GPS
 source/SpeedModel.mc          GPS handling, filtering, units, settings
 source/SpeedoView.mc          picks the face, animates the needle
 source/SpeedoDelegate.mc      buttons and menu
-source/faces/GaugeFace.mc     shared analog-gauge drawing (cached dial, needles)
+source/faces/GaugeFace.mc     shared analog-gauge code (dial bitmap, needles)
 source/faces/RedFace.mc       Red Sport style
 source/faces/ChronoFace.mc    Chrono style
 source/faces/DigitalFace.mc   Digital style
-tools/render_preview.py       rough PNG previews of the faces (Python + Pillow)
+tools/make_dials.py           renders the dial bitmaps and previews (Python + Pillow)
+resources/drawables/          launcher icon and dial bitmaps
 ```

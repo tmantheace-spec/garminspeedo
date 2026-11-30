@@ -3,7 +3,7 @@ import Toybox.WatchUi;
 
 // Buttons (fenix 7):
 //   UP / DOWN       - switch display: Red Sport -> Chrono -> Digital
-//   START           - settings menu (units, display, reset max)
+//   START           - settings menu (digital units, display, reset max)
 //   hold UP (MENU)  - same menu
 //   BACK            - exit (GPS turns off)
 class SpeedoDelegate extends WatchUi.BehaviorDelegate {
@@ -38,7 +38,7 @@ class SpeedoDelegate extends WatchUi.BehaviorDelegate {
 
     private function openMenu() as Void {
         var menu = new WatchUi.Menu2({ :title => "Speedo" });
-        menu.addItem(new WatchUi.MenuItem("Units", _model.unitLabel(), :units, null));
+        menu.addItem(new WatchUi.MenuItem("Digital units", _model.unitLabel(), :units, null));
         menu.addItem(new WatchUi.MenuItem("Display", _model.faceName(), :face, null));
         menu.addItem(new WatchUi.MenuItem("Reset max speed", null, :reset, null));
         WatchUi.pushView(menu, new SpeedoMenuDelegate(_model), WatchUi.SLIDE_UP);

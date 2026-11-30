@@ -175,15 +175,6 @@ class SpeedModel {
         return UNIT_LABELS[units] as String;
     }
 
-    // Numbers printed on the gauge dial.
-    function formatScale(v as Float) as String {
-        var whole = (v + 0.001).toNumber();
-        if ((v - whole) > 0.01) {
-            return v.format("%.1f");
-        }
-        return whole.format("%d");
-    }
-
     // Numbers on the digital display.
     function formatDigital(v as Float) as String {
         if (units == UNITS_KMMIN) {

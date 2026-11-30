@@ -1,3 +1,7 @@
 <drawables>
     <bitmap id="LauncherIcon" filename="launcher_icon.png"/>
+    <!-- Pre-rendered gauge dials from tools/make_dials.py, already reduced to
+         the watch's 64-colour palette, so no extra dithering here. -->
+    <bitmap id="DialRed" filename="dial_red.png" dithering="none"/>
+    <bitmap id="DialChrono" filename="dial_chrono.png" dithering="none"/>
 </drawables>
