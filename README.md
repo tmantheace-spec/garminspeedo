@@ -7,7 +7,7 @@ three styles.
 
 ![Previews](docs/previews.png)
 
-*Previews at 87 km/h (top) and with no GPS fix (bottom), made by `tools/make_dials.py`.*
+*Previews at 87 km/h / 54 mph: km/h dials on top, US MPH dials below (made by `tools/make_dials.py`).*
 
 - **RSX** (after the 2002–06 RSX / DC5 cluster), for the ground – speed only. silver face, red-lit numerals in a
   wide square-cut typeface (Michroma), long red ticks every 20, short every 10, thin red ring
@@ -29,7 +29,10 @@ three styles.
     plane); slower, the watch's compass.
 - **Digital** – big number, units, max speed, GPS bars and clock.
 
-The analog gauges are always km/h and show speed with the needle only. Between GPS
+Each analog gauge has a km/h dial and a US MPH dial: pick mph in the menu and both switch
+to the American version (RSX 0–160 MPH; IS300 0–160 MPH with the orange km/h inner scale,
+as on the US car). m/s and km/min only apply to the Digital display; with either chosen the
+gauges show km/h. The gauges show speed with the needle only. Between GPS
 updates (one per second) the needle eases to the new value at 10 frames/s, so it sweeps
 instead of jumping. With no fix, the needle drops to 0.
 
@@ -48,16 +51,23 @@ python3 tools/make_dials.py [km/h]
 Geometry marked `LIVE` in the script is mirrored in `source/faces/*.mc`.
 Fonts: Michroma and Saira Semi Condensed (SIL Open Font License, in `tools/fonts/`).
 
-## Units (Digital style)
+## Units
 
-km/h (default), m/s and km/min. Change them in the menu (START → Digital units).
+km/h (default), mph, m/s and km/min – START → Units.
+
+| Unit | RSX | IS300 | Digital |
+| --- | --- | --- | --- |
+| km/h | 0–180 km/h dial | 0–260 km/h dial | ✓ |
+| mph | US 0–160 MPH dial | US 0–160 MPH dial, km/h inner scale | ✓ |
+| m/s | km/h dial | km/h dial | ✓ |
+| km/min | km/h dial | km/h dial | ✓ |
 
 ## Controls
 
 | Button | Action |
 | --- | --- |
 | UP / DOWN (or swipe) | Switch display style (remembered) |
-| START (or hold UP) | Menu: Digital units, Display, Reset max speed |
+| START (or hold UP) | Menu: Units, Display, Reset max speed |
 | BACK | Exit (GPS turns off) |
 
 ## Why it's accurate

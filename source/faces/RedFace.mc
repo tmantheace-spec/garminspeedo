@@ -1,8 +1,8 @@
 import Toybox.Graphics;
 import Toybox.Lang;
 
-// "RSX": silver dial with red-lit markings (dial bitmap: dial_red.png).
-// 0-180 km/h. The needle rests pointing straight down at 0 and sweeps 270
+// "RSX": silver dial with red-lit markings. Dials: dial_red.png (0-180
+// km/h) and dial_red_mph.png (US, 0-160 MPH). The needle rests pointing straight down at 0 and sweeps 270
 // degrees clockwise; a large dark hub covers its base.
 class RedFace extends GaugeFace {
     const CX = 140;
@@ -14,11 +14,12 @@ class RedFace extends GaugeFace {
         GaugeFace.initialize();
         startDeg = -90.0;      // LIVE: RS_START
         sweepDeg = 270.0;      // LIVE: RS_SWEEP
-        maxKmh = 180.0;        // LIVE: RS_MAX
+        maxKmh = 180.0;        // LIVE: RS_MAX["metric"]
+        maxMph = 160.0;        // LIVE: RS_MAX["us"]
     }
 
-    function dialId() {
-        return Rez.Drawables.DialRed;
+    function dialId(mph as Boolean) {
+        return mph ? Rez.Drawables.DialRedMph : Rez.Drawables.DialRed;
     }
 
     function drawLive(dc as Graphics.Dc, model as SpeedModel, shownMs as Float) as Void {
@@ -33,7 +34,7 @@ class RedFace extends GaugeFace {
         }
 
         // Lit needle: dark red edge, red body, bright centre line
-        var a = angleFor(kmh(shownMs));
+        var a = needleAngle(shownMs, model.gaugesInMph());
         dc.setColor(0xAA0000, Graphics.COLOR_TRANSPARENT);
         needle(dc, CX, CY, a, NEEDLE_LEN, 0, 5.0, 2.0);
         dc.setColor(0xFF0000, Graphics.COLOR_TRANSPARENT);

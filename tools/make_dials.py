@@ -6,8 +6,10 @@ typefaces, rotated numerals, glow and dithered colours. The watch draws the
 dial bitmap and then only the moving parts (needles, hubs, sub-dial hands).
 
 Outputs
-  resources/drawables/dial_red.png      Red Sport dial (fenix 7X Pro, 280x280)
-  resources/drawables/dial_chrono.png   Chrono dial
+  resources/drawables/dial_red.png        RSX dial, km/h (fenix 7X Pro, 280x280)
+  resources/drawables/dial_red_mph.png    RSX dial, US MPH
+  resources/drawables/dial_chrono.png     IS300 dial, km/h
+  resources/drawables/dial_chrono_mph.png IS300 dial, US MPH (with km/h inner scale)
   docs/preview-*.png, docs/previews.png dial + needles, as the watch shows them
 
 Geometry constants marked "LIVE" are mirrored in source/faces/*.mc. Change
@@ -175,9 +177,12 @@ ORANGE = (255, 170, 0, 255)
 
 
 # ================================================================ RED SPORT
-# Silver face, red-lit markings. 0 at 6 o'clock, 280 deg clockwise sweep.
+# Silver face, red-lit markings. 0 at 6 o'clock, 270 deg clockwise sweep.
+# Metric (JDM/Euro) dial 0-180 km/h; US dial 0-160 MPH.
 
-RS_START, RS_SWEEP, RS_MAX = -90.0, 270.0, 180.0     # LIVE (RedFace.mc)
+RS_START, RS_SWEEP = -90.0, 270.0                    # LIVE (RedFace.mc)
+RS_MAX = {"metric": 180.0, "us": 160.0}              # LIVE
+RS_UNIT = {"metric": "km/h", "us": "MPH"}
 RS_FACE_R = 137
 RS_RING_R = 126.5          # thin red ring along the outside of the scale
 RS_MAJOR = (126.5, 111.0, 4.5)   # outer r, inner r, width  (every 20)
@@ -189,28 +194,29 @@ RS_NEEDLE_LEN = 117        # LIVE
 RS_PIN = (5.0, 74.0)       # deg past 0, radius
 
 
-def rs_angle(v):
-    return RS_START - max(0.0, min(1.0, v / RS_MAX)) * RS_SWEEP
+def rs_angle(v, mx):
+    return RS_START - max(0.0, min(1.0, v / mx)) * RS_SWEEP
 
 
-def red_dial():
+def red_dial(kind="metric"):
+    mx = RS_MAX[kind]
     cv = Canvas()
     cv.disc(C, C, RS_FACE_R + 2.5, GRAPHITE)        # dark rim
     cv.disc(C, C, RS_FACE_R, SILVER)                # silver face
 
     red = Canvas.new_layer()
     red.arc(C, C, RS_RING_R, 1.6, RS_START, RS_START - RS_SWEEP, RED)
-    for i in range(0, 19):
+    for i in range(0, int(mx / 10) + 1):
         v = i * 10.0
-        a = rs_angle(v)
+        a = rs_angle(v, mx)
         o, n, w = RS_MAJOR if i % 2 == 0 else RS_MINOR
         red.bar(C, C, n, o, a, w, RED)
     f = font(MICHROMA, RS_NUM_PX)
     last = None
-    for i in range(0, 10):
+    for i in range(0, int(mx / 20) + 1):
         v = i * 20
         s = "%d" % v
-        a = rs_angle(v)
+        a = rs_angle(v, mx)
         if i == 0:
             a += 12.0          # "0" sits beside the resting needle
         # Keep each number's outer edge a fixed gap inside the major ticks,
@@ -222,9 +228,9 @@ def red_dial():
         x, y = pol(C, C, r, a)
         red.text(x, y, s, f, RED, stroke=0.6)
         last = (x, y)
-    # "km/h" tucked under 180, like the original
+    # unit tucked under the top number, like the original
     x, y = last
-    red.text(x, y + 15, "km/h", font(MICHROMA, 9.5), RED, stroke=0.3)
+    red.text(x, y + 15, RS_UNIT[kind], font(MICHROMA, 9.5), RED, stroke=0.3)
 
     cv.glow_from(red, radius=2.0, strength=0.45, color=(255, 40, 40))
     cv.over(red)
@@ -235,14 +241,14 @@ def red_dial():
     return cv
 
 
-def red_live(cv, kmh, stale):
+def red_live(cv, value, mx, stale):
     """Mirror of RedFace.drawLive (approximate, for previews)."""
     if stale:
         x, y = pol(C, C, 66, -52)
         f = font(SAIRA_SC, 11)
         cv.rect(x - 15, y - 8, 30, 16, fill=BLACK)
         cv.text(x, y, "GPS", f, ORANGE)
-    a = rs_angle(kmh)
+    a = rs_angle(value, mx)
     needle(cv, C, C, a, RS_NEEDLE_LEN, 0, 5.0, 2.0, DKRED)
     needle(cv, C, C, a, RS_NEEDLE_LEN - 1, 0, 3.6, 1.2, RED)
     needle(cv, C, C, a, RS_NEEDLE_LEN - 6, 0, 1.0, 0.5, (255, 85, 85, 255))
@@ -258,7 +264,9 @@ def red_live(cv, kmh, stale):
 # Drawn in two passes: solid fills (dithered to reach colours the screen
 # lacks), then everything else on top with clean, undithered edges.
 
-CH_START, CH_SWEEP, CH_MAX = 225.0, 270.0, 260.0   # LIVE (ChronoFace.mc)
+CH_START, CH_SWEEP = 225.0, 270.0                  # LIVE (ChronoFace.mc)
+CH_MAX = {"metric": 260.0, "us": 160.0}            # LIVE
+KMH_PER_MPH = 1.609344
 CH_NUM_R = 118.0
 CH_NUM_PX = 19.0
 CH_TRACK_R = 100.0
@@ -277,11 +285,15 @@ BEZEL = (40, 40, 40, 255)          # near-black charcoal bezel (dithered)
 SUBDIAL = (85, 85, 85, 255)        # sub-dials: lighter grey than the bezel
 
 
-def ch_angle(v):
-    return CH_START - max(0.0, min(1.0, v / CH_MAX)) * CH_SWEEP
+def ch_angle(v, mx, clamp=True):
+    f = v / mx
+    if clamp:
+        f = max(0.0, min(1.0, f))
+    return CH_START - f * CH_SWEEP
 
 
-def chrono_dial():
+def chrono_dial(kind="metric"):
+    mx = CH_MAX[kind]
     base = Canvas()
     base.disc(C, C, 139.5, SILVER)                   # chrome edge
     base.disc(C, C, 137.5, BEZEL)                    # bezel
@@ -289,25 +301,39 @@ def chrono_dial():
 
     cv = Canvas.new_layer()
 
-    # white numerals every 20 km/h, rotated along the bezel; dots at the 10s
+    # white numerals every 20, rotated along the bezel; dots at the 10s
     f = font(SAIRA_SC, CH_NUM_PX)
-    for i in range(0, 27):
+    for i in range(0, int(mx / 10) + 1):
         v = i * 10
-        a = ch_angle(v)
+        a = ch_angle(v, mx)
         x, y = pol(C, C, CH_NUM_R, a)
         if i % 2 == 0:
             cv.text(x, y, "%d" % v, f, WHITE, rot=a - 90.0)
         else:
             cv.disc(x, y, 1.7, WHITE)
     # unit after the last number, as "MPH" sits on the original
-    a = ch_angle(CH_MAX) - 17.0
+    a = ch_angle(mx, mx) - 17.0
     x, y = pol(C, C, CH_NUM_R + 1, a)
-    cv.text(x, y, "km/h", font(SAIRA_SC, 13), WHITE, rot=a - 90.0)
+    cv.text(x, y, "MPH" if kind == "us" else "km/h", font(SAIRA_SC, 13), WHITE, rot=a - 90.0)
 
-    # orange inner track: dots every 10, bigger at every 20
-    for i in range(0, 27):
-        x, y = pol(C, C, CH_TRACK_R, ch_angle(i * 10))
-        cv.disc(x, y, 2.0 if i % 2 == 0 else 1.3, ORANGE)
+    if kind == "us":
+        # US cluster: orange km/h scale inside, numerals every 20, dots between
+        fo = font(SAIRA_SC, 11)
+        for i in range(1, 27):
+            a = ch_angle(i * 10 / KMH_PER_MPH, mx, clamp=False)
+            x, y = pol(C, C, CH_TRACK_R, a)
+            if i % 2 == 0:
+                cv.text(x, y, "%d" % (i * 10), fo, ORANGE, rot=a - 90.0)
+            else:
+                cv.disc(x, y, 1.3, ORANGE)
+        a = ch_angle(260 / KMH_PER_MPH, mx, clamp=False) - 14.0
+        x, y = pol(C, C, CH_TRACK_R, a)
+        cv.text(x, y, "km/h", font(SAIRA_SC, 10), ORANGE, rot=a - 90.0)
+    else:
+        # km/h-only dial: orange track of dots, bigger at every 20
+        for i in range(0, 27):
+            x, y = pol(C, C, CH_TRACK_R, ch_angle(i * 10, mx))
+            cv.disc(x, y, 2.0 if i % 2 == 0 else 1.3, ORANGE)
 
     # thin silver line at the bezel's inner edge, then the ribbed chrome ring
     cv.ring(C, C, CH_BEZEL_IN, 1.0, SILVER)
@@ -390,7 +416,7 @@ def sub_compass(cv, x, y):
         cv.text(lx, ly, s, f, RED if s == "N" else WHITE)
 
 
-def chrono_live(cv, kmh, stale, gps_q=4, alt_m=3500.0, heading_deg=62.0):
+def chrono_live(cv, value, mx, stale, gps_q=4, alt_m=3500.0, heading_deg=62.0):
     """Mirror of ChronoFace.drawLive (approximate, for previews)."""
     r = CH_SUB_R
 
@@ -429,7 +455,7 @@ def chrono_live(cv, kmh, stale, gps_q=4, alt_m=3500.0, heading_deg=62.0):
     if stale:
         cv.text(C - 44, C, "GPS", font(SAIRA_SC, 11), RED)
 
-    a = ch_angle(kmh)
+    a = ch_angle(value, mx)
     needle(cv, C, C, a, CH_NEEDLE_LEN, CH_NEEDLE_TAIL, 3.0, 1.1, RED)
     needle(cv, C, C, a, CH_NEEDLE_LEN - 8, 0, 0.8, 0.5, WHITE)
     cv.disc(C, C, 9.5, SILVER)
@@ -474,27 +500,33 @@ def preview(dial_img, live_fn):
 
 def main():
     kmh = float(sys.argv[1]) if len(sys.argv) > 1 else 87.0
+    mph = kmh / KMH_PER_MPH
     os.makedirs(DRAW_OUT, exist_ok=True)
     os.makedirs(DOC_OUT, exist_ok=True)
 
-    red = save_resource(red_dial(), "dial_red.png")
-    chrono = save_resource(chrono_dial(), "dial_chrono.png")
+    red = save_resource(red_dial("metric"), "dial_red.png")
+    red_us = save_resource(red_dial("us"), "dial_red_mph.png")
+    chrono = save_resource(chrono_dial("metric"), "dial_chrono.png")
+    chrono_us = save_resource(chrono_dial("us"), "dial_chrono_mph.png")
 
     shots = {
-        "preview-red.png": preview(red, lambda cv: red_live(cv, kmh, False)),
-        "preview-red-nogps.png": preview(red, lambda cv: red_live(cv, 0, True)),
-        "preview-chrono.png": preview(chrono, lambda cv: chrono_live(cv, kmh, False)),
-        "preview-chrono-nogps.png": preview(chrono, lambda cv: chrono_live(cv, 0, True)),
+        "preview-red.png": preview(red, lambda cv: red_live(cv, kmh, RS_MAX["metric"], False)),
+        "preview-chrono.png": preview(chrono, lambda cv: chrono_live(cv, kmh, CH_MAX["metric"], False)),
+        "preview-red-mph.png": preview(red_us, lambda cv: red_live(cv, mph, RS_MAX["us"], False)),
+        "preview-chrono-mph.png": preview(chrono_us, lambda cv: chrono_live(cv, mph, CH_MAX["us"], False)),
+        "preview-red-nogps.png": preview(red, lambda cv: red_live(cv, 0, RS_MAX["metric"], True)),
+        "preview-chrono-nogps.png": preview(chrono, lambda cv: chrono_live(cv, 0, CH_MAX["metric"], True)),
     }
     for name, img in shots.items():
         img.save(os.path.join(DOC_OUT, name))
 
+    # sheet: metric on top, US (MPH) below
     w, h = shots["preview-red.png"].size
     sheet = Image.new("RGB", (w * 2, h * 2), (24, 24, 24))
     sheet.paste(shots["preview-red.png"], (0, 0))
     sheet.paste(shots["preview-chrono.png"], (w, 0))
-    sheet.paste(shots["preview-red-nogps.png"], (0, h))
-    sheet.paste(shots["preview-chrono-nogps.png"], (w, h))
+    sheet.paste(shots["preview-red-mph.png"], (0, h))
+    sheet.paste(shots["preview-chrono-mph.png"], (w, h))
     sheet.save(os.path.join(DOC_OUT, "previews.png"))
     print("dials + previews written")
 

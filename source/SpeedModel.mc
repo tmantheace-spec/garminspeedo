@@ -7,15 +7,19 @@ import Toybox.Sensor;
 import Toybox.System;
 import Toybox.WatchUi;
 
-// ---- Units (metric only; km/h is the default) ----
+// ---- Units (km/h is the default) ----
+// The analog gauges come in two versions: km/h (metric cars) and MPH
+// (US cars). m/s and km/min are for the Digital display only; with either
+// selected the gauges show km/h.
 const UNITS_KMH = 0;
-const UNITS_MS = 1;
-const UNITS_KMMIN = 2;
-const UNITS_COUNT = 3;
+const UNITS_MPH = 1;
+const UNITS_MS = 2;
+const UNITS_KMMIN = 3;
+const UNITS_COUNT = 4;
 
 // m/s -> display unit
-const UNIT_FACTORS = [3.6, 1.0, 0.06];
-const UNIT_LABELS = ["km/h", "m/s", "km/min"];
+const UNIT_FACTORS = [3.6, 2.2369363, 1.0, 0.06];
+const UNIT_LABELS = ["km/h", "mph", "m/s", "km/min"];
 
 // ---- Display styles, cycled with UP/DOWN ----
 const FACE_RED = 0;
@@ -56,7 +60,7 @@ class SpeedModel {
     private var _gpsHeading as Float? = null;
 
     function initialize() {
-        units = loadIndex("unit", UNITS_COUNT, UNITS_KMH);
+        units = loadIndex("units", UNITS_COUNT, UNITS_KMH);
         face = loadIndex("face", FACE_COUNT, FACE_RED);
     }
 
@@ -248,6 +252,19 @@ class SpeedModel {
         return UNIT_LABELS[units] as String;
     }
 
+    // Shown under "Units" in the menu.
+    function unitMenuLabel() as String {
+        if (units == UNITS_MS || units == UNITS_KMMIN) {
+            return unitLabel() + " (digital only)";
+        }
+        return unitLabel();
+    }
+
+    // Analog gauges: US MPH dials when mph is chosen, km/h dials otherwise.
+    function gaugesInMph() as Boolean {
+        return units == UNITS_MPH;
+    }
+
     // Numbers on the digital display.
     function formatDigital(v as Float) as String {
         if (units == UNITS_KMMIN) {
@@ -261,7 +278,7 @@ class SpeedModel {
 
     function cycleUnits(step as Number) as Void {
         units = (units + step + UNITS_COUNT) % UNITS_COUNT;
-        Application.Storage.setValue("unit", units);
+        Application.Storage.setValue("units", units);
     }
 
     // ---------------- Faces / misc ----------------

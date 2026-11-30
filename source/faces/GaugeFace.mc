@@ -13,19 +13,24 @@ import Toybox.WatchUi;
 // constants in tools/make_dials.py.
 //
 // Angles use math convention: 0 = 3 o'clock, 90 = 12 o'clock; the needle
-// moves clockwise (decreasing angle) as speed rises. Gauges are always km/h.
+// moves clockwise (decreasing angle) as speed rises.
+//
+// Each face has two dials: km/h (metric car) and MPH (US car). The MPH one
+// is used when the units setting is mph; otherwise km/h.
 class GaugeFace {
-    var startDeg as Float = 225.0;   // angle at 0 km/h
+    var startDeg as Float = 225.0;   // angle at 0
     var sweepDeg as Float = 270.0;   // clockwise degrees from 0 to full scale
-    var maxKmh as Float = 260.0;
+    var maxKmh as Float = 260.0;     // full scale of the km/h dial
+    var maxMph as Float = 160.0;     // full scale of the MPH dial
 
     private var _dial = null;
+    private var _dialMph as Boolean = false;
 
     function initialize() {
     }
 
     // ---- implemented by each face ----
-    function dialId() {
+    function dialId(mph as Boolean) {
         return null;
     }
 
@@ -33,8 +38,11 @@ class GaugeFace {
     }
 
     function draw(dc as Graphics.Dc, model as SpeedModel, shownMs as Float) as Void {
-        if (_dial == null) {
-            _dial = WatchUi.loadResource(dialId());
+        var mph = model.gaugesInMph();
+        if (_dial == null || mph != _dialMph) {
+            _dial = null;   // free the old bitmap before loading the other
+            _dial = WatchUi.loadResource(dialId(mph));
+            _dialMph = mph;
         }
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
@@ -52,16 +60,14 @@ class GaugeFace {
 
     // ---------------- helpers ----------------
 
-    function kmh(metersPerSec as Float) as Float {
-        if (metersPerSec < STOP_THRESHOLD) {
-            return 0.0;
+    // Needle angle for a speed in m/s on the current dial (km/h or MPH);
+    // pegs at both ends of the scale.
+    function needleAngle(metersPerSec as Float, mph as Boolean) as Float {
+        var v = 0.0;
+        if (metersPerSec >= STOP_THRESHOLD) {
+            v = mph ? metersPerSec * 2.2369363 : metersPerSec * 3.6;
         }
-        return metersPerSec * 3.6;
-    }
-
-    // Needle angle for a speed (pegs at both ends of the scale).
-    function angleFor(speedKmh as Float) as Float {
-        var f = speedKmh / maxKmh;
+        var f = v / (mph ? maxMph : maxKmh);
         if (f < 0.0) {
             f = 0.0;
         } else if (f > 1.0) {

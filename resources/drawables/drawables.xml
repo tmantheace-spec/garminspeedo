@@ -3,5 +3,7 @@
     <!-- Pre-rendered gauge dials from tools/make_dials.py, already reduced to
          the watch's 64-colour palette, so no extra dithering here. -->
     <bitmap id="DialRed" filename="dial_red.png" dithering="none"/>
+    <bitmap id="DialRedMph" filename="dial_red_mph.png" dithering="none"/>
     <bitmap id="DialChrono" filename="dial_chrono.png" dithering="none"/>
+    <bitmap id="DialChronoMph" filename="dial_chrono_mph.png" dithering="none"/>
 </drawables>

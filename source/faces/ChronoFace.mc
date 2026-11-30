@@ -2,8 +2,9 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
 
-// "IS300": watch-style dial (dial bitmap: dial_chrono.png), set up for
-// flying. 0-260 km/h, 270 degree sweep from 7:30 round to 4:30. Sub-dials:
+// "IS300": watch-style dial, set up for flying. Dials: dial_chrono.png
+// (0-260 km/h) and dial_chrono_mph.png (US: 0-160 MPH with an orange km/h
+// inner scale). 270 degree sweep from 7:30 round to 4:30. Sub-dials:
 //   top    - GPS signal (0..4), sweeps the left half like the original
 //   right  - three-pointer altimeter in feet, read like a Cessna's
 //   bottom - compass, N up, needle points the direction of travel
@@ -24,11 +25,12 @@ class ChronoFace extends GaugeFace {
         GaugeFace.initialize();
         startDeg = 225.0;          // LIVE: CH_START
         sweepDeg = 270.0;          // LIVE: CH_SWEEP
-        maxKmh = 260.0;            // LIVE: CH_MAX
+        maxKmh = 260.0;            // LIVE: CH_MAX["metric"]
+        maxMph = 160.0;            // LIVE: CH_MAX["us"]
     }
 
-    function dialId() {
-        return Rez.Drawables.DialChrono;
+    function dialId(mph as Boolean) {
+        return mph ? Rez.Drawables.DialChronoMph : Rez.Drawables.DialChrono;
     }
 
     // White sub-dial hand for a 0..1 fraction on a left-half dial.
@@ -100,7 +102,7 @@ class ChronoFace extends GaugeFace {
         }
 
         // Long thin red needle with a white line down the middle
-        var a = angleFor(kmh(shownMs));
+        var a = needleAngle(shownMs, model.gaugesInMph());
         dc.setColor(0xFF0000, Graphics.COLOR_TRANSPARENT);
         needle(dc, CX, CY, a, NEEDLE_LEN, NEEDLE_TAIL, 3.0, 1.1);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
