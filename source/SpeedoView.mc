@@ -19,7 +19,8 @@ class SpeedoView extends WatchUi.View {
     function initialize(model as SpeedModel) {
         View.initialize();
         _model = model;
-        _faces = [new RedFace(), new ChronoFace(), new DigitalFace()];
+        // order matches FACE_RED, FACE_CHRONO, FACE_ISF, FACE_GTR, FACE_DIGITAL
+        _faces = [new RedFace(), new ChronoFace(), new IsfFace(), new GtrFace(), new DigitalFace()];
     }
 
     function onShow() as Void {

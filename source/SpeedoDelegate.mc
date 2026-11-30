@@ -3,7 +3,7 @@ import Toybox.System;
 import Toybox.WatchUi;
 
 // Buttons (fenix 7):
-//   UP / DOWN       - switch display: RSX -> IS300 -> Digital
+//   UP / DOWN       - switch display: RSX -> IS300 -> IS F -> GT-R -> Digital
 //                     (Digital only while m/s or km/min is selected)
 //   START           - settings menu (units, display, reset max)
 //   hold UP (MENU)  - same menu

@@ -7,12 +7,13 @@ three styles.
 
 ![Previews](docs/previews.png)
 
-*Previews at 87 km/h / 54 mph: km/h dials on top, US MPH dials below (made by `tools/make_dials.py`).*
+*Previews at 87 km/h / 54 mph – km/h on top, mph below; RSX, IS300, IS F, GT-R, Digital (made by `tools/make_dials.py`).*
 
-- **RSX** (after the 2002–06 RSX / DC5 cluster), for the ground – speed only. silver face, red-lit numerals in a
-  wide square-cut typeface (Michroma), long red ticks every 20, short every 10, thin red ring
-  around the scale. 0–180 km/h; the needle rests straight down at 0 against a stop pin and
-  sweeps 270° clockwise under a big dark hub. An amber "GPS" lamp lights when there's no fix.
+- **RSX** (after the 2002–06 North American RSX cluster), for the ground – speed only.
+  Silver face, red-lit numerals in a wide square-cut typeface (Michroma), long red ticks every
+  20, medium every 10, fine every 2, thin red ring around the scale. Canada 0–220 km/h / US
+  0–160 MPH; the needle rests straight down at 0 against a stop pin and sweeps 270° clockwise
+  under a big dark hub. An amber "GPS" lamp lights when there's no fix.
 - **IS300** (after the 2001–05 IS300 km/h cluster), set up for flying – near-black bezel
   with white numerals every 20 km/h set along the ring (upside down at the bottom, like the
   original), white dots at the 10s, an orange dotted track, thin silver edge, ribbed chrome
@@ -27,10 +28,19 @@ three styles.
   - bottom: compass, N up, needle (red tip) points your direction of travel. Above walking
     pace it uses GPS course over ground (not upset by the metal around you in a car or
     plane); slower, the watch's compass.
+- **IS F** (after the 2008–10 North American Lexus IS F cluster) – black face, chrome ring,
+  dense white ticks, Saira numerals (km/h: big and small alternating), Optitron-blue needle,
+  240° sweep from 8 to 4 o'clock. Canada 0–320 km/h / US 0–200 MPH. The fuel gauge set into
+  the bottom of the dial shows your **Body Battery** (E = 0, F = 100); its needle hides if the
+  watch has no reading.
+- **GT-R** (after the R35 Nissan GT-R cluster) – carbon-weave face, charcoal tick ring with
+  raised silver wedge ticks, white Barlow numerals, big glossy black hub, red needle with a
+  white centre line, 286° sweep from 4 o'clock. JDM 0–340 km/h – numerals evenly spaced but
+  stepping 20s to 100 then 30s to 340, as on the car – or US 0–220 MPH.
 - **Digital** – big number, units, max speed, GPS bars and clock.
 
 Each analog gauge has a km/h dial and a US MPH dial: pick mph in the menu and both switch
-to the American version (RSX 0–160 MPH, IS300 0–160 MPH). Each dial shows only the selected unit. m/s and km/min only apply to the Digital display: choosing either switches to Digital,
+to the American version. Each dial shows only the selected unit. m/s and km/min only apply to the Digital display: choosing either switches to Digital,
 and the gauges can't be selected until you go back to km/h or mph. The gauges show speed with the needle only. Between GPS
 updates (one per second) the needle eases to the new value at 10 frames/s, so it sweeps
 instead of jumping. With no fix, the needle drops to 0.
@@ -48,18 +58,17 @@ python3 tools/make_dials.py [km/h]
 ```
 
 Geometry marked `LIVE` in the script is mirrored in `source/faces/*.mc`.
-Fonts: Michroma and Saira Semi Condensed (SIL Open Font License, in `tools/fonts/`).
+Fonts: Michroma, Saira, Saira Semi Condensed and Barlow (SIL Open Font License, in `tools/fonts/`).
 
 ## Units
 
 km/h (default), mph, m/s and km/min – START → Units.
 
-| Unit | RSX | IS300 | Digital |
-| --- | --- | --- | --- |
-| km/h | 0–180 km/h dial | 0–260 km/h dial | ✓ |
-| mph | US 0–160 MPH dial | US 0–160 MPH dial | ✓ |
-| m/s | – (switches to Digital) | – (switches to Digital) | ✓ |
-| km/min | – (switches to Digital) | – (switches to Digital) | ✓ |
+| Unit | RSX | IS300 | IS F | GT-R | Digital |
+| --- | --- | --- | --- | --- | --- |
+| km/h | 0–220 | 0–260 | 0–320 | 0–340 | ✓ |
+| mph | 0–160 | 0–160 | 0–200 | 0–220 | ✓ |
+| m/s, km/min | – | – | – | – | ✓ (switches to Digital) |
 
 ## Controls
 
@@ -108,6 +117,8 @@ source/SpeedoDelegate.mc      buttons and menu
 source/faces/GaugeFace.mc     shared analog-gauge code (dial bitmap, needles)
 source/faces/RedFace.mc       RSX style
 source/faces/ChronoFace.mc    IS300 style
+source/faces/IsfFace.mc       IS F style
+source/faces/GtrFace.mc       GT-R style
 source/faces/DigitalFace.mc   Digital style
 tools/make_dials.py           renders the dial bitmaps and previews (Python + Pillow)
 resources/drawables/          launcher icon and dial bitmaps

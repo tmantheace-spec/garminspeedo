@@ -4,6 +4,7 @@ import Toybox.Lang;
 import Toybox.Math;
 import Toybox.Position;
 import Toybox.Sensor;
+import Toybox.SensorHistory;
 import Toybox.System;
 import Toybox.WatchUi;
 
@@ -24,9 +25,11 @@ const UNIT_LABELS = ["km/h", "mph", "m/s", "km/min"];
 // ---- Display styles, cycled with UP/DOWN ----
 const FACE_RED = 0;
 const FACE_CHRONO = 1;
-const FACE_DIGITAL = 2;
-const FACE_COUNT = 3;
-const FACE_NAMES = ["RSX", "IS300", "Digital"];
+const FACE_ISF = 2;
+const FACE_GTR = 3;
+const FACE_DIGITAL = 4;
+const FACE_COUNT = 5;
+const FACE_NAMES = ["RSX", "IS300", "IS F", "GT-R", "Digital"];
 
 // Doppler speed below this (m/s, ~1.1 km/h) is shown as 0 so the reading
 // doesn't wander while you're stopped.
@@ -59,9 +62,13 @@ class SpeedModel {
     private var _gpsAltitude as Float? = null;
     private var _gpsHeading as Float? = null;
 
+    // Garmin Body Battery (0-100), re-read at most once a minute.
+    private var _bodyBattery as Number? = null;
+    private var _bodyBatteryAt as Number = -600000;
+
     function initialize() {
         units = loadIndex("units", UNITS_COUNT, UNITS_KMH);
-        face = loadIndex("face", FACE_COUNT, FACE_RED);
+        face = loadIndex("display", FACE_COUNT, FACE_RED);
         if (digitalOnly()) {
             face = FACE_DIGITAL;
         }
@@ -230,6 +237,29 @@ class SpeedModel {
         return deg;
     }
 
+    // Body Battery 0-100, or null if the watch has none to report.
+    // Shown on the IS F's fuel gauge.
+    function bodyBattery() as Number? {
+        var now = System.getTimer();
+        if (now - _bodyBatteryAt > 60000) {
+            _bodyBatteryAt = now;
+            _bodyBattery = null;
+            if ((Toybox has :SensorHistory) && (SensorHistory has :getBodyBatteryHistory)) {
+                var it = SensorHistory.getBodyBatteryHistory({ :period => 1 });
+                if (it != null) {
+                    var sample = it.next();
+                    if (sample != null) {
+                        var d = sample.data;
+                        if (d != null) {
+                            _bodyBattery = d.toNumber();
+                        }
+                    }
+                }
+            }
+        }
+        return _bodyBattery;
+    }
+
     function isStale() as Boolean {
         return !_hasFix || (System.getTimer() - _lastFixMs) > STALE_MS;
     }
@@ -285,7 +315,7 @@ class SpeedModel {
         Application.Storage.setValue("units", units);
         if (digitalOnly() && face != FACE_DIGITAL) {
             face = FACE_DIGITAL;
-            Application.Storage.setValue("face", face);
+            Application.Storage.setValue("display", face);
         }
     }
 
@@ -315,7 +345,7 @@ class SpeedModel {
         } else {
             face = (face + step + FACE_COUNT) % FACE_COUNT;
         }
-        Application.Storage.setValue("face", face);
+        Application.Storage.setValue("display", face);
     }
 
     function resetMax() as Void {

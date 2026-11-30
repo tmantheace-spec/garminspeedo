@@ -67,13 +67,19 @@ class GaugeFace {
         if (metersPerSec >= STOP_THRESHOLD) {
             v = mph ? metersPerSec * 2.2369363 : metersPerSec * 3.6;
         }
-        var f = v / (mph ? maxMph : maxKmh);
+        var f = fraction(v, mph);
         if (f < 0.0) {
             f = 0.0;
         } else if (f > 1.0) {
             f = 1.0;
         }
         return startDeg - f * sweepDeg;
+    }
+
+    // Position along the dial, 0..1, for a reading in the dial's unit.
+    // Linear by default; a face with a non-linear scale overrides this.
+    function fraction(v as Float, mph as Boolean) as Float {
+        return v / (mph ? maxMph : maxKmh);
     }
 
     function px(cx as Numeric, r as Numeric, deg as Float) as Numeric {

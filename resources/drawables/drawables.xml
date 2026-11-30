@@ -6,4 +6,8 @@
     <bitmap id="DialRedMph" filename="dial_red_mph.png" dithering="none"/>
     <bitmap id="DialChrono" filename="dial_chrono.png" dithering="none"/>
     <bitmap id="DialChronoMph" filename="dial_chrono_mph.png" dithering="none"/>
+    <bitmap id="DialIsf" filename="dial_isf.png" dithering="none"/>
+    <bitmap id="DialIsfMph" filename="dial_isf_mph.png" dithering="none"/>
+    <bitmap id="DialGtr" filename="dial_gtr.png" dithering="none"/>
+    <bitmap id="DialGtrMph" filename="dial_gtr_mph.png" dithering="none"/>
 </drawables>

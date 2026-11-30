@@ -41,6 +41,9 @@ def font(name, px):
 MICHROMA = "michroma-latin-400-normal.ttf"
 SAIRA_SC = "saira-semi-condensed-latin-600-normal.ttf"
 SAIRA_SC_M = "saira-semi-condensed-latin-500-normal.ttf"
+SAIRA = "saira-latin-600-normal.ttf"
+BARLOW = "barlow-latin-600-normal.ttf"
+BARLOW_M = "barlow-latin-500-normal.ttf"
 
 
 # ---------------------------------------------------------------- canvas
@@ -174,19 +177,37 @@ WHITE = (255, 255, 255, 255)
 SILVER = (170, 170, 170, 255)
 GRAPHITE = (85, 85, 85, 255)
 ORANGE = (255, 170, 0, 255)
+BLUE = (0, 85, 255, 255)
+AZURE = (0, 170, 255, 255)
+ICE = (85, 255, 255, 255)
+AMBER = (255, 170, 0, 255)
+
+
+def clamp01(f):
+    return max(0.0, min(1.0, f))
+
+
+def inset_radius(fnt, s, deg, r_edge, stroke=0.0):
+    """Radius at which upright text s, at angle deg, has its outer edge on
+    r_edge -- keeps wide numbers at 3 and 9 o'clock off the ticks."""
+    l, t, r, b = fnt.getbbox(s, stroke_width=int(round(stroke * SS)))
+    hw, hh = (r - l) / SS / 2, (b - t) / SS / 2
+    a = math.radians(deg)
+    return r_edge - (hw * abs(math.cos(a)) + hh * abs(math.sin(a)))
 
 
 # ================================================================ RED SPORT
 # Silver face, red-lit markings. 0 at 6 o'clock, 270 deg clockwise sweep.
-# Metric (JDM/Euro) dial 0-180 km/h; US dial 0-160 MPH.
+# North American dials: Canada 0-220 km/h, US 0-160 MPH.
 
 RS_START, RS_SWEEP = -90.0, 270.0                    # LIVE (RedFace.mc)
-RS_MAX = {"metric": 180.0, "us": 160.0}              # LIVE
+RS_MAX = {"metric": 220.0, "us": 160.0}              # LIVE: North American dials
 RS_UNIT = {"metric": "km/h", "us": "MPH"}
 RS_FACE_R = 137
 RS_RING_R = 126.5          # thin red ring along the outside of the scale
 RS_MAJOR = (126.5, 111.0, 4.5)   # outer r, inner r, width  (every 20)
 RS_MINOR = (126.5, 118.0, 2.5)   # every 10
+RS_FINE = (126.5, 122.0, 1.3)    # every 2
 RS_NUM_GAP = 5.0          # gap between numerals and the major ticks
 RS_NUM_PX = 15.0           # Michroma size (it is a very wide face)
 RS_HUB_R = 36              # LIVE
@@ -206,12 +227,19 @@ def red_dial(kind="metric"):
 
     red = Canvas.new_layer()
     red.arc(C, C, RS_RING_R, 1.6, RS_START, RS_START - RS_SWEEP, RED)
-    for i in range(0, int(mx / 10) + 1):
-        v = i * 10.0
+    # long ticks every 20, medium every 10, fine every 2 (km/h or MPH)
+    for i in range(0, int(mx / 2) + 1):
+        v = i * 2
         a = rs_angle(v, mx)
-        o, n, w = RS_MAJOR if i % 2 == 0 else RS_MINOR
+        if v % 20 == 0:
+            o, n, w = RS_MAJOR
+        elif v % 10 == 0:
+            o, n, w = RS_MINOR
+        else:
+            o, n, w = RS_FINE
         red.bar(C, C, n, o, a, w, RED)
-    f = font(MICHROMA, RS_NUM_PX)
+    # 12 numerals on the 220 km/h dial need a slightly smaller size than 9
+    f = font(MICHROMA, RS_NUM_PX if mx / 20 <= 8 else 13.2)
     last = None
     for i in range(0, int(mx / 20) + 1):
         v = i * 20
@@ -451,6 +479,261 @@ def chrono_live(cv, value, mx, stale, gps_q=4, alt_m=3500.0, heading_deg=62.0):
     cv.disc(C, C, 2.0, GRAPHITE)
 
 
+
+# ================================================================ IS F
+# 2008-10 Lexus IS F, North American dials (US 0-200 MPH, Canada 0-320 km/h).
+# Black face, chrome ring, dense white ticks, big numerals (km/h: big and
+# small alternating), Optitron-blue needle, and the fuel gauge set into the
+# bottom of the dial -- here it shows your Garmin Body Battery (E-F = 0-100).
+# 240 deg sweep: 0 at 8 o'clock, full scale at 4 o'clock.
+
+ISF_START, ISF_SWEEP = 210.0, 240.0             # LIVE (IsfFace.mc)
+ISF_MAX = {"metric": 320.0, "us": 200.0}        # LIVE
+ISF_TICK_OUT = 131.0
+ISF_MAJOR_LEN = 11.0
+ISF_FUEL = (140, 194)                           # LIVE: fuel pivot
+ISF_FUEL_R = 56                                 # LIVE: fuel scale radius
+ISF_FUEL_E, ISF_FUEL_SWEEP = 222.0, 96.0        # LIVE: E lower-left -> F lower-right, anticlockwise
+ISF_NEEDLE_LEN = 125                            # LIVE
+
+
+def isf_angle(v, mx):
+    return ISF_START - clamp01(v / mx) * ISF_SWEEP
+
+
+def isf_dial(kind="metric"):
+    mx = ISF_MAX[kind]
+    metric = kind == "metric"
+    cv = Canvas()
+    # chrome bezel: bright outer lip, darker inner step, then the black face
+    cv.disc(C, C, 139.5, SILVER)
+    cv.ring(C, C, 138.6, 0.9, WHITE)
+    cv.disc(C, C, 136.0, GRAPHITE)
+    cv.disc(C, C, 134.6, BLACK)
+
+    # ticks: km/h every 5 (10s and 20s longer); MPH every 2 (10s and 20s longer)
+    fine = 5 if metric else 2
+    for i in range(int(mx / fine) + 1):
+        v = i * fine
+        a = isf_angle(v, mx)
+        if v % 20 == 0:
+            cv.bar(C, C, ISF_TICK_OUT - ISF_MAJOR_LEN, ISF_TICK_OUT, a, 2.6, WHITE)
+        elif v % 10 == 0:
+            cv.bar(C, C, ISF_TICK_OUT - 7.0, ISF_TICK_OUT, a, 1.7, WHITE)
+        else:
+            cv.bar(C, C, ISF_TICK_OUT - 4.0, ISF_TICK_OUT, a, 1.0, WHITE)
+
+    # numerals (no "0": the resting needle sits on it, as on the car)
+    big = font(SAIRA, 17)
+    small = font(SAIRA, 12)
+    edge = ISF_TICK_OUT - ISF_MAJOR_LEN - 5.0
+    for v in range(20, int(mx) + 1, 20):
+        a = isf_angle(v, mx)
+        f = big if (not metric or v % 40 == 20) else small
+        sv = "%d" % v
+        # small km/h numerals sit further in, clear of their big neighbours
+        r = inset_radius(f, sv, a, edge if f is big else edge - 26.0)
+        x, y = pol(C, C, r, a)
+        cv.text(x, y, sv, f, WHITE)
+
+    # unit legend, low on the right like the original
+    x, y = pol(C, C, 92, -52.0)
+    cv.text(x, y, "km/h" if metric else "MPH", font(SAIRA, 11), WHITE)
+
+    # fuel gauge (battery): arc of ticks below its pivot, E and F, icon
+    px_, py_ = ISF_FUEL
+    for k in range(17):
+        a = ISF_FUEL_E + k * ISF_FUEL_SWEEP / 16.0
+        if k % 8 == 0:
+            cv.bar(px_, py_, ISF_FUEL_R - 7.0, ISF_FUEL_R, a, 1.7, WHITE)
+        else:
+            cv.bar(px_, py_, ISF_FUEL_R - 3.5, ISF_FUEL_R, a, 1.0, WHITE)
+    fl = font(SAIRA, 10)
+    x, y = pol(px_, py_, ISF_FUEL_R - 14, ISF_FUEL_E + 6)
+    cv.text(x, y, "E", fl, WHITE)
+    x, y = pol(px_, py_, ISF_FUEL_R - 14, ISF_FUEL_E + ISF_FUEL_SWEEP - 6)
+    cv.text(x, y, "F", fl, WHITE)
+    # Body Battery icon: battery outline with a lightning bolt
+    bx, by = px_ - 7, py_ + ISF_FUEL_R - 25
+    cv.rect(bx, by, 13, 7.5, outline=WHITE, width=1)
+    cv.rect(bx + 13, by + 2.2, 1.6, 3.2, fill=WHITE)
+    cv.poly([(bx + 7.6, by + 1.0), (bx + 4.2, by + 4.2), (bx + 6.4, by + 4.2),
+             (bx + 5.2, by + 6.6), (bx + 8.8, by + 3.2), (bx + 6.6, by + 3.2)], WHITE)
+    return cv
+
+
+def isf_live(cv, value, mx, stale, batt=68):  # batt = Body Battery 0-100
+    """Mirror of IsfFace.drawLive (approximate, for previews)."""
+    if stale:
+        cv.text(C, C - 44, "GPS", font(SAIRA, 11), AMBER)
+    px_, py_ = ISF_FUEL
+    a = ISF_FUEL_E + clamp01(batt / 100.0) * ISF_FUEL_SWEEP
+    needle(cv, px_, py_, a, ISF_FUEL_R - 6, 2, 1.8, 0.7, WHITE)
+    cv.disc(px_, py_, 3.5, GRAPHITE)
+    cv.disc(px_, py_, 2.0, BLACK)
+
+    a = isf_angle(value, mx)
+    needle(cv, C, C, a, ISF_NEEDLE_LEN, 0, 3.2, 1.3, BLUE)
+    needle(cv, C, C, a, ISF_NEEDLE_LEN - 2, 0, 2.0, 0.8, AZURE)
+    needle(cv, C, C, a, ISF_NEEDLE_LEN - 10, 0, 0.6, 0.4, ICE)
+    cv.disc(C, C, 12, GRAPHITE)
+    cv.disc(C, C, 10.5, BLACK)
+
+
+# ================================================================ GT-R
+# R35 Nissan GT-R. Carbon-weave face, charcoal tick ring with raised silver
+# ticks, white numerals, big black hub, red needle with a white centre line.
+# 0 at 4 o'clock, 286 deg clockwise to full scale at 1:30.
+# JDM km/h dial: 0-340, numerals evenly spaced but the scale changes step at
+# 100 (20s below, 30s above), so it is not linear. US dial: 0-220 MPH.
+
+GTR_START, GTR_SWEEP = -30.0, 286.0             # LIVE (GtrFace.mc)
+GTR_MAX = {"metric": 340.0, "us": 220.0}        # LIVE
+GTR_BEZEL_IN = 131.0       # thick dark outer bezel from here to the edge
+GTR_RING_IN = 108.0        # sloped tick ring between this and the bezel
+GTR_HUB_R = 19                                  # LIVE
+GTR_NEEDLE_LEN = 113                            # LIVE
+GTR_KMH_LABELS = [0, 20, 40, 60, 80, 100, 130, 160, 190, 220, 250, 280, 310, 340]
+GTR_KMH_BIG = {20, 60, 100, 160, 220, 280, 340}
+
+
+def gtr_frac(v, kind):
+    """0..1 along the dial. LIVE (GtrFace.fraction)."""
+    if kind == "metric":
+        v = max(0.0, min(340.0, v))
+        if v <= 100.0:
+            return v / 100.0 * 5.0 / 13.0
+        return 5.0 / 13.0 + (v - 100.0) / 240.0 * 8.0 / 13.0
+    return clamp01(v / 220.0)
+
+
+def gtr_angle(v, kind):
+    return GTR_START - gtr_frac(v, kind) * GTR_SWEEP
+
+
+def carbon(img, cx, cy, r):
+    """Twill carbon-fibre texture on the pure-black pixels of a disc."""
+    px = img.load()
+    for y in range(int(cy - r), int(cy + r) + 1):
+        for x in range(int(cx - r), int(cx + r) + 1):
+            if (x - cx) ** 2 + (y - cy) ** 2 > r * r:
+                continue
+            if px[x, y] != (0, 0, 0):
+                continue
+            bx, by = x // 4, y // 4
+            # 4x4 tows alternate horizontal / vertical, stepping one cell
+            # per row for the diagonal of a 2x2 twill; a short sheen line
+            # on each tow keeps it subtle behind the numerals
+            horiz = ((bx - by) % 2) == 0
+            if horiz:
+                on = (y % 4 == 1) and (x % 4 in (1, 2))
+            else:
+                on = (x % 4 == 1) and (y % 4 in (1, 2))
+            if on:
+                px[x, y] = (85, 85, 85)
+    return img
+
+
+def wedge(cv, cx, cy, r_in, r_out, deg, w_in, w_out, fill):
+    """Tapered radial tick: w_in wide at r_in, w_out wide at r_out."""
+    a = math.radians(deg)
+    c, s_ = math.cos(a), math.sin(a)
+    def pt(r, h):
+        return (cx + c * r + s_ * h, cy - s_ * r + c * h)
+    cv.poly([pt(r_in, w_in / 2), pt(r_out, w_out / 2), pt(r_out, -w_out / 2), pt(r_in, -w_in / 2)], fill)
+
+
+def gtr_tick(cv, deg, r_in, r_out, w_in, w_out):
+    """Raised silver tick, lit along one edge and shadowed on the other."""
+    wedge(cv, C, C, r_in, r_out, deg, w_in, w_out, SILVER)
+    wedge(cv, C, C, r_in + 0.5, r_out - 0.5, deg + 0.0, w_in * 0.35, w_out * 0.35, WHITE)
+    # shadow edge: a thin dark sliver on the clockwise side
+    a = math.radians(deg)
+    c, s_ = math.cos(a), math.sin(a)
+    def pt(r, h):
+        return (C + c * r + s_ * h, C - s_ * r + c * h)
+    cv.poly([pt(r_in, -w_in / 2), pt(r_out, -w_out / 2), pt(r_out, -w_out / 2 + 0.9),
+             pt(r_in, -w_in / 2 + 0.6)], GRAPHITE)
+
+
+def gtr_dial(kind="metric"):
+    metric = kind == "metric"
+    base = Canvas()
+    base.disc(C, C, 139.5, BLACK)                # thick black outer bezel
+    base.disc(C, C, GTR_BEZEL_IN, GRAPHITE)      # charcoal tick ring
+    base.disc(C, C, GTR_RING_IN, BLACK)          # face (carbon added at the end)
+
+    cv = Canvas.new_layer()
+    cv.ring(C, C, 139.0, 1.0, SILVER)             # thin bright edge on the bezel
+    cv.ring(C, C, GTR_BEZEL_IN - 0.6, 1.2, BLACK)  # step down into the tick ring
+    cv.ring(C, C, GTR_RING_IN + 1.0, 2.0, SILVER)  # lit inner lip of the ring
+
+    labels = GTR_KMH_LABELS if metric else list(range(0, 221, 20))
+    for v0, v1 in zip(labels, labels[1:]):
+        gtr_tick(cv, gtr_angle((v0 + v1) / 2.0, kind), 118.0, GTR_BEZEL_IN - 2.0, 1.6, 3.4)
+    for v in labels:
+        gtr_tick(cv, gtr_angle(v, kind), GTR_RING_IN + 1.5, GTR_BEZEL_IN - 2.0, 2.2, 6.2)
+
+    big = font(BARLOW, 21)
+    small = font(BARLOW, 15)
+    edge = GTR_RING_IN - 6.0
+    unit_at = None
+    for v in labels:
+        a = gtr_angle(v, kind)
+        isbig = (v in GTR_KMH_BIG) if metric else v > 0
+        f = big if isbig else small
+        sv = "%d" % v
+        r = inset_radius(f, sv, a, edge if isbig else edge - 1.0)
+        x, y = pol(C, C, r, a)
+        cv.text(x, y, sv, f, WHITE)
+        if v == (280 if metric else 180):
+            unit_at = (x, y)
+    x, y = unit_at
+    cv.text(x, y + 16, "km/h" if metric else "MPH", font(BARLOW_M, 10.5), WHITE)
+    return base, cv
+
+
+def gtr_to_watch(layers):
+    img = two_pass(*layers)
+    return carbon(img, C, C, GTR_RING_IN - 1.5)
+
+
+def gtr_live(cv, value, kind, stale):
+    """Mirror of GtrFace.drawLive (approximate, for previews)."""
+    if stale:
+        cv.text(C + 50, C + 16, "GPS", font(BARLOW, 12), AMBER)
+    a = gtr_angle(value, kind)
+    needle(cv, C, C, a, GTR_NEEDLE_LEN, 0, 4.0, 1.4, DKRED)
+    needle(cv, C, C, a, GTR_NEEDLE_LEN - 1, 0, 3.0, 1.0, RED)
+    needle(cv, C, C, a, GTR_NEEDLE_LEN - 9, 0, 0.7, 0.5, WHITE)
+    # glossy black hub with a highlight along its upper-left edge
+    cv.disc(C, C, GTR_HUB_R + 1.5, GRAPHITE)
+    cv.disc(C, C, GTR_HUB_R, BLACK)
+    cv.arc(C, C, GTR_HUB_R - 3, 2.0, 160.0, 70.0, SILVER)
+    cv.disc(C, C, 4, (40, 40, 40, 255))
+
+# ================================================================ DIGITAL
+# Approximation of DigitalFace.mc for the preview sheet only (the watch uses
+# its own system fonts, so sizes here are close, not exact).
+
+def digital_preview(value, unit, max_value):
+    sysf = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
+    def f(px):
+        return ImageFont.truetype(sysf, int(px * SS))
+    cv = Canvas()
+    cv.text(C, 25, "10:42", f(19), SILVER)
+    # GPS bars + label
+    x0 = C - 30
+    for i in range(4):
+        bh = 4 + i * 3
+        cv.rect(x0 + i * 6, 66 - bh, 4, bh, fill=(0, 255, 0, 255))
+    cv.text(C + 14, 60, "GPS", f(19), (0, 255, 0, 255))
+    cv.text(C, 129, "%.1f" % value, f(96), WHITE)
+    cv.text(C, 190, unit, f(25), SILVER)
+    cv.text(C, 231, "MAX %.1f" % max_value if max_value < 99.95 else "MAX %d" % round(max_value), f(22), (255, 85, 0, 255))
+    return framed(cv.to_watch())
+
+
 # ================================================================ output
 
 def two_pass(base, overlay):
@@ -463,7 +746,12 @@ def two_pass(base, overlay):
 
 
 def save_resource(cv, name):
-    img = two_pass(*cv) if isinstance(cv, tuple) else cv.to_watch()
+    if isinstance(cv, Image.Image):
+        img = cv
+    elif isinstance(cv, tuple):
+        img = two_pass(*cv)
+    else:
+        img = cv.to_watch()
     path = os.path.join(DRAW_OUT, name)
     img.save(path)
     return img
@@ -492,29 +780,44 @@ def main():
     os.makedirs(DRAW_OUT, exist_ok=True)
     os.makedirs(DOC_OUT, exist_ok=True)
 
-    red = save_resource(red_dial("metric"), "dial_red.png")
-    red_us = save_resource(red_dial("us"), "dial_red_mph.png")
-    chrono = save_resource(chrono_dial("metric"), "dial_chrono.png")
-    chrono_us = save_resource(chrono_dial("us"), "dial_chrono_mph.png")
-
-    shots = {
-        "preview-red.png": preview(red, lambda cv: red_live(cv, kmh, RS_MAX["metric"], False)),
-        "preview-chrono.png": preview(chrono, lambda cv: chrono_live(cv, kmh, CH_MAX["metric"], False)),
-        "preview-red-mph.png": preview(red_us, lambda cv: red_live(cv, mph, RS_MAX["us"], False)),
-        "preview-chrono-mph.png": preview(chrono_us, lambda cv: chrono_live(cv, mph, CH_MAX["us"], False)),
-        "preview-red-nogps.png": preview(red, lambda cv: red_live(cv, 0, RS_MAX["metric"], True)),
-        "preview-chrono-nogps.png": preview(chrono, lambda cv: chrono_live(cv, 0, CH_MAX["metric"], True)),
+    dials = {
+        "red": save_resource(red_dial("metric"), "dial_red.png"),
+        "red_mph": save_resource(red_dial("us"), "dial_red_mph.png"),
+        "chrono": save_resource(chrono_dial("metric"), "dial_chrono.png"),
+        "chrono_mph": save_resource(chrono_dial("us"), "dial_chrono_mph.png"),
+        "isf": save_resource(isf_dial("metric"), "dial_isf.png"),
+        "isf_mph": save_resource(isf_dial("us"), "dial_isf_mph.png"),
+        "gtr": save_resource(gtr_to_watch(gtr_dial("metric")), "dial_gtr.png"),
+        "gtr_mph": save_resource(gtr_to_watch(gtr_dial("us")), "dial_gtr_mph.png"),
     }
-    for name, img in shots.items():
-        img.save(os.path.join(DOC_OUT, name))
 
-    # sheet: metric on top, US (MPH) below
-    w, h = shots["preview-red.png"].size
-    sheet = Image.new("RGB", (w * 2, h * 2), (24, 24, 24))
-    sheet.paste(shots["preview-red.png"], (0, 0))
-    sheet.paste(shots["preview-chrono.png"], (w, 0))
-    sheet.paste(shots["preview-red-mph.png"], (0, h))
-    sheet.paste(shots["preview-chrono-mph.png"], (w, h))
+    shots = [
+        ("preview-red.png", "red", lambda cv: red_live(cv, kmh, RS_MAX["metric"], False)),
+        ("preview-chrono.png", "chrono", lambda cv: chrono_live(cv, kmh, CH_MAX["metric"], False)),
+        ("preview-isf.png", "isf", lambda cv: isf_live(cv, kmh, ISF_MAX["metric"], False)),
+        ("preview-gtr.png", "gtr", lambda cv: gtr_live(cv, kmh, "metric", False)),
+        ("preview-red-mph.png", "red_mph", lambda cv: red_live(cv, mph, RS_MAX["us"], False)),
+        ("preview-chrono-mph.png", "chrono_mph", lambda cv: chrono_live(cv, mph, CH_MAX["us"], False)),
+        ("preview-isf-mph.png", "isf_mph", lambda cv: isf_live(cv, mph, ISF_MAX["us"], False)),
+        ("preview-gtr-mph.png", "gtr_mph", lambda cv: gtr_live(cv, mph, "us", False)),
+    ]
+    imgs = []
+    for name, key, fn in shots:
+        img = preview(dials[key], fn)
+        img.save(os.path.join(DOC_OUT, name))
+        imgs.append(img)
+
+    dig = digital_preview(kmh, "km/h", 112.0)
+    dig_us = digital_preview(mph, "mph", 112.0 / KMH_PER_MPH)
+    dig.save(os.path.join(DOC_OUT, "preview-digital.png"))
+    dig_us.save(os.path.join(DOC_OUT, "preview-digital-mph.png"))
+    imgs = imgs[:4] + [dig] + imgs[4:] + [dig_us]
+
+    # sheet: km/h on top, US MPH below; RSX, IS300, IS F, GT-R, Digital
+    w, h = imgs[0].size
+    sheet = Image.new("RGB", (w * 5, h * 2), (24, 24, 24))
+    for i, img in enumerate(imgs):
+        sheet.paste(img, ((i % 5) * w, (i // 5) * h))
     sheet.save(os.path.join(DOC_OUT, "previews.png"))
     print("dials + previews written")
 
