@@ -12,7 +12,7 @@ class GaugeFace {
     var startDeg as Float = 225.0;   // angle at 0
     var sweepDeg as Float = 270.0;   // clockwise degrees from 0 to full scale
 
-    private var _bg = null;          // BufferedBitmap or BufferedBitmapReference
+    private var _bg = null;          // BufferedBitmapReference
     private var _bgKey as String = "";
 
     function initialize() {
@@ -59,8 +59,6 @@ class GaugeFace {
         var ref = null;
         if (Graphics has :createBufferedBitmap) {
             ref = Graphics.createBufferedBitmap(opts);
-        } else if (Graphics has :BufferedBitmap) {
-            ref = new Graphics.BufferedBitmap(opts);
         }
         _bg = ref;
         if (ref == null) {
@@ -101,11 +99,11 @@ class GaugeFace {
         return startDeg - f * sweepDeg;
     }
 
-    function px(cx as Numeric, r as Numeric, deg as Float) as Float {
+    function px(cx as Numeric, r as Numeric, deg as Float) as Numeric {
         return cx + r * Math.cos(deg * Math.PI / 180.0);
     }
 
-    function py(cy as Numeric, r as Numeric, deg as Float) as Float {
+    function py(cy as Numeric, r as Numeric, deg as Float) as Numeric {
         return cy - r * Math.sin(deg * Math.PI / 180.0);
     }
 

@@ -5,6 +5,11 @@ three styles.
 
 ## Display styles (UP / DOWN to switch)
 
+![Previews](docs/previews.png)
+
+Approximate previews (top: at 87 km/h; bottom: no GPS fix). Regenerate with
+`python3 tools/render_preview.py [km/h]`; the simulator is the real thing.
+
 - **Red Sport** – silver dial with red-lit numerals, ticks and needle. The needle rests
   pointing down at 0 and sweeps 280° clockwise under a big dark hub. A "GPS" warning lamp
   lights in the lower right when there's no fix.
@@ -79,4 +84,5 @@ source/faces/GaugeFace.mc     shared analog-gauge drawing (cached dial, needles)
 source/faces/RedFace.mc       Red Sport style
 source/faces/ChronoFace.mc    Chrono style
 source/faces/DigitalFace.mc   Digital style
+tools/render_preview.py       rough PNG previews of the faces (Python + Pillow)
 ```

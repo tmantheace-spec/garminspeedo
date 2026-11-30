@@ -65,12 +65,16 @@ class RedFace extends GaugeFace {
         // Bold red numerals inside the ticks
         var labels = count(max, label);
         var font = labels <= 9 ? Graphics.FONT_SMALL : Graphics.FONT_TINY;
-        var nr = r * 0.68;
+        var nr = r * 0.66;
         for (var i = 0; i <= labels; i++) {
             var v = i * label;
             var a = angleFor(v, max);
-            var x = px(cx, nr, a);
-            var y = py(cy, nr, a);
+            if (i == 0) {
+                a += 11.0;  // "0" sits just right of the resting needle
+            }
+            var lr = (i == 0) ? r * 0.70 : nr;
+            var x = px(cx, lr, a);
+            var y = py(cy, lr, a);
             var text = model.formatScale(v);
             centeredText(dc, x, y, font, text);
             centeredText(dc, x + 1, y, font, text);   // double-strike = bolder
@@ -82,10 +86,10 @@ class RedFace extends GaugeFace {
         var uy = py(cy, nr, endA) + dc.getFontHeight(font) * 0.75;
         centeredText(dc, ux, uy, Graphics.FONT_XTINY, model.unitLabel());
 
-        // Needle stop pin just before zero
+        // Needle stop pin: the resting needle leans against it
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        var pa = startDeg + 10.0;
-        dc.fillCircle(px(cx, r * 0.58, pa), py(cy, r * 0.58, pa), 3);
+        var pa = startDeg + 4.0;
+        dc.fillCircle(px(cx, r * 0.52, pa), py(cy, r * 0.52, pa), 3);
     }
 
     function drawLive(dc as Graphics.Dc, model as SpeedModel, shownMs as Float) as Void {
@@ -96,9 +100,14 @@ class RedFace extends GaugeFace {
 
         // "GPS" warning lamp in the empty lower-right quadrant
         if (model.isStale()) {
+            var lx = px(cx, r * 0.47, -55.0);
+            var ly = py(cy, r * 0.47, -55.0);
+            var lw = dc.getTextWidthInPixels("GPS", Graphics.FONT_XTINY) + 8;
+            var lh = dc.getFontHeight(Graphics.FONT_XTINY);
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+            dc.fillRoundedRectangle(lx - lw / 2, ly - lh / 2, lw, lh, 4);
             dc.setColor(0xFFAA00, Graphics.COLOR_TRANSPARENT);
-            centeredText(dc, px(cx, r * 0.5, -50.0), py(cy, r * 0.5, -50.0),
-                Graphics.FONT_XTINY, "GPS");
+            centeredText(dc, lx, ly, Graphics.FONT_XTINY, "GPS");
         }
 
         // Glowing red needle: dark red edge, bright core

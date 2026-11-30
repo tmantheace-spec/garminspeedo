@@ -40,13 +40,13 @@ class ChronoFace extends GaugeFace {
     }
 
     // ---- sub-dial positions (relative to radius) ----
-    private function subR(r as Number) as Number { return (r * 0.21).toNumber(); }
+    private function subR(r as Number) as Number { return (r * 0.20).toNumber(); }
     private function topX(cx as Number, r as Number) as Number { return cx + (r * 0.03).toNumber(); }
-    private function topY(cy as Number, r as Number) as Number { return cy - (r * 0.31).toNumber(); }
-    private function rightX(cx as Number, r as Number) as Number { return cx + (r * 0.32).toNumber(); }
+    private function topY(cy as Number, r as Number) as Number { return cy - (r * 0.29).toNumber(); }
+    private function rightX(cx as Number, r as Number) as Number { return cx + (r * 0.30).toNumber(); }
     private function rightY(cy as Number, r as Number) as Number { return cy + (r * 0.03).toNumber(); }
     private function bottomX(cx as Number, r as Number) as Number { return cx; }
-    private function bottomY(cy as Number, r as Number) as Number { return cy + (r * 0.33).toNumber(); }
+    private function bottomY(cy as Number, r as Number) as Number { return cy + (r * 0.31).toNumber(); }
 
     function drawDial(dc as Graphics.Dc, model as SpeedModel) as Void {
         var cx = dc.getWidth() / 2;
@@ -66,7 +66,7 @@ class ChronoFace extends GaugeFace {
         dc.fillCircle(cx, cy, r - 3);
 
         // Primary scale: white numerals with white dots between
-        var outerR = r * 0.86;
+        var outerR = r * 0.83;
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var n = count(max, minor);
         var perLabel = count(label, minor);
@@ -85,7 +85,7 @@ class ChronoFace extends GaugeFace {
         var secLabel = sec == UNITS_KMH ? 20.0 : 10.0;
         var secMinor = secLabel / 2.0;
         var toPrimary = (UNIT_FACTORS[model.units] as Float) / (UNIT_FACTORS[sec] as Float);
-        var innerR = r * 0.70;
+        var innerR = r * 0.67;
         var perSecLabel = count(secLabel, secMinor);
         dc.setColor(ORANGE, Graphics.COLOR_TRANSPARENT);
         for (var i = 1; i * secMinor * toPrimary <= max + 0.001; i++) {
@@ -103,13 +103,13 @@ class ChronoFace extends GaugeFace {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         centeredText(dc, px(cx, outerR, endA), py(cy, outerR, endA), Graphics.FONT_XTINY, model.unitLabel());
         dc.setColor(ORANGE, Graphics.COLOR_TRANSPARENT);
-        var secA = endA + 6.0;
+        var secA = endA + 10.0;
         centeredText(dc, px(cx, innerR - 2, secA), py(cy, innerR - 2, secA), Graphics.FONT_XTINY,
             UNIT_LABELS[sec] as String);
 
         // Ribbed silver ring
-        var ringOut = (r * 0.62).toNumber();
-        var ringIn = (r * 0.57).toNumber();
+        var ringOut = (r * 0.58).toNumber();
+        var ringIn = (r * 0.54).toNumber();
         dc.setColor(SILVER, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(cx, cy, ringOut);
         dc.setColor(BEZEL, Graphics.COLOR_TRANSPARENT);
@@ -227,7 +227,7 @@ class ChronoFace extends GaugeFace {
         // No-fix warning where the maker's badge would sit
         if (model.isStale()) {
             dc.setColor(NEEDLE, Graphics.COLOR_TRANSPARENT);
-            centeredText(dc, cx - (r * 0.34).toNumber(), cy, Graphics.FONT_XTINY, "GPS");
+            centeredText(dc, cx - (r * 0.32).toNumber(), cy, Graphics.FONT_XTINY, "GPS");
         }
 
         // Long thin red main needle with a short tail
