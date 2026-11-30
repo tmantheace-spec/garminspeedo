@@ -1,7 +1,7 @@
 import Toybox.Graphics;
 import Toybox.Lang;
 
-// "Red Sport": silver dial with red-lit markings (dial bitmap: dial_red.png).
+// "RSX": silver dial with red-lit markings (dial bitmap: dial_red.png).
 // 0-180 km/h. The needle rests pointing straight down at 0 and sweeps 270
 // degrees clockwise; a large dark hub covers its base.
 class RedFace extends GaugeFace {

@@ -2,7 +2,7 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 // Buttons (fenix 7):
-//   UP / DOWN       - switch display: Red Sport -> Chrono -> Digital
+//   UP / DOWN       - switch display: RSX -> IS300 -> Digital
 //   START           - settings menu (digital units, display, reset max)
 //   hold UP (MENU)  - same menu
 //   BACK            - exit (GPS turns off)

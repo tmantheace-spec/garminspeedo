@@ -2,7 +2,7 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.System;
 
-// "Chrono": watch-style dial (dial bitmap: dial_chrono.png). 0-260 km/h,
+// "IS300": watch-style dial (dial bitmap: dial_chrono.png). 0-260 km/h,
 // 270 degree sweep from 7:30 round to 4:30. Three sub-dials:
 //   top    - GPS signal (0..4)
 //   right  - watch battery (0..100%)

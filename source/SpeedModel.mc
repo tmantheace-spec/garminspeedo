@@ -19,7 +19,7 @@ const FACE_RED = 0;
 const FACE_CHRONO = 1;
 const FACE_DIGITAL = 2;
 const FACE_COUNT = 3;
-const FACE_NAMES = ["Red Sport", "Chrono", "Digital"];
+const FACE_NAMES = ["RSX", "IS300", "Digital"];
 
 // Doppler speed below this (m/s, ~1.1 km/h) is shown as 0 so the reading
 // doesn't wander while you're stopped.
