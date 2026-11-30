@@ -51,6 +51,11 @@ class SpeedoView extends WatchUi.View {
             t.stop();
             _timer = null;
         }
+        // Back on the home screen: free the dial bitmap.
+        if (_lastFace >= 0) {
+            _faces[_lastFace].release();
+            _lastFace = -1;
+        }
     }
 
     // Where the needle is heading at time `now`: partway along the ramp from

@@ -18,7 +18,9 @@ class SpeedoApp extends Application.AppBase {
         _model.stop();
     }
 
+    // Opens on the home screen; GPS is already starting, so it can get a
+    // fix while you choose a gauge.
     function getInitialView() {
-        return [new SpeedoView(_model), new SpeedoDelegate(_model)];
+        return [new HomeView(_model), new HomeDelegate(_model)];
     }
 }

@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-// Buttons (fenix 7):
+// Buttons on a gauge (fenix 7):
 //   UP / DOWN       - switch display: RSX -> IS300 -> IS F -> GT-R -> Digital
 //                     (Digital only while m/s or km/min is selected)
 //   START           - settings menu (units, display, reset max)
 //   hold UP (MENU)  - same menu
-//   BACK            - asks "Exit Speedo?", then exits (GPS turns off)
+//   BACK            - back to the home screen
 class SpeedoDelegate extends WatchUi.BehaviorDelegate {
     private var _model as SpeedModel;
 
@@ -29,32 +29,38 @@ class SpeedoDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onSelect() as Boolean {
-        openMenu();
-        return true;
-    }
-
-    // Confirm before leaving, so a stray press doesn't close the app.
-    function onBack() as Boolean {
-        WatchUi.pushView(
-            new WatchUi.Confirmation("Exit Speedo?"),
-            new ExitConfirmDelegate(),
-            WatchUi.SLIDE_IMMEDIATE
-        );
+        openSettingsMenu(_model);
         return true;
     }
 
     function onMenu() as Boolean {
-        openMenu();
+        openSettingsMenu(_model);
         return true;
     }
 
-    private function openMenu() as Void {
-        var menu = new WatchUi.Menu2({ :title => "Speedo" });
-        menu.addItem(new WatchUi.MenuItem("Units", _model.unitMenuLabel(), :units, null));
-        menu.addItem(new WatchUi.MenuItem("Display", _model.faceMenuLabel(), :face, null));
-        menu.addItem(new WatchUi.MenuItem("Reset max speed", null, :reset, null));
-        WatchUi.pushView(menu, new SpeedoMenuDelegate(_model, menu), WatchUi.SLIDE_UP);
+    // Back to the home screen (the app keeps running, GPS stays on).
+    function onBack() as Boolean {
+        WatchUi.popView(WatchUi.SLIDE_RIGHT);
+        return true;
     }
+}
+
+// Settings menu, shared by the home screen and the gauges.
+function openSettingsMenu(model as SpeedModel) as Void {
+    var menu = new WatchUi.Menu2({ :title => "Speedo" });
+    menu.addItem(new WatchUi.MenuItem("Units", model.unitMenuLabel(), :units, null));
+    menu.addItem(new WatchUi.MenuItem("Display", model.faceMenuLabel(), :face, null));
+    menu.addItem(new WatchUi.MenuItem("Reset max speed", null, :reset, null));
+    WatchUi.pushView(menu, new SpeedoMenuDelegate(model, menu), WatchUi.SLIDE_UP);
+}
+
+// Asks "Exit Speedo?" before closing, so a stray press doesn't quit.
+function confirmExit() as Void {
+    WatchUi.pushView(
+        new WatchUi.Confirmation("Exit Speedo?"),
+        new ExitConfirmDelegate(),
+        WatchUi.SLIDE_IMMEDIATE
+    );
 }
 
 class SpeedoMenuDelegate extends WatchUi.Menu2InputDelegate {

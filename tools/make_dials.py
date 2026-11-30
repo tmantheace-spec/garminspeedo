@@ -704,7 +704,7 @@ def gtr_live(cv, value, kind, stale):
 # Approximation of DigitalFace.mc for the preview sheet only (the watch uses
 # its own system fonts, so sizes here are close, not exact).
 
-def digital_preview(value, unit, max_value):
+def digital_raw(value, unit, max_value):
     sysf = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
     def f(px):
         return ImageFont.truetype(sysf, int(px * SS))
@@ -719,7 +719,11 @@ def digital_preview(value, unit, max_value):
     cv.text(C, 129, "%.1f" % value, f(96), WHITE)
     cv.text(C, 190, unit, f(25), SILVER)
     cv.text(C, 231, "MAX %.1f" % max_value if max_value < 99.95 else "MAX %d" % round(max_value), f(22), (255, 85, 0, 255))
-    return framed(cv.to_watch())
+    return cv.to_watch()
+
+
+def digital_preview(value, unit, max_value):
+    return framed(digital_raw(value, unit, max_value))
 
 
 # ================================================================ output
@@ -754,11 +758,63 @@ def framed(img):
     return out.resize(((N + 40) * 2, (N + 40) * 2), Image.NEAREST)
 
 
-def preview(dial_img, live_fn):
+def composite(dial_img, live_fn):
+    """Dial bitmap plus the live parts, as the watch shows it (280 px)."""
     cv = Canvas()
     cv.img = dial_img.convert("RGBA").resize((N * SS, N * SS), Image.NEAREST)
     cv.d = ImageDraw.Draw(cv.img)
     live_fn(cv)
+    return cv.to_watch()
+
+
+def preview(dial_img, live_fn):
+    return framed(composite(dial_img, live_fn))
+
+
+# ---------------------------------------------------------------- home screen
+THUMB = 140                # LIVE: HomeView thumbnail size
+
+
+def thumbnail(img280, name):
+    """Small round picture of a style for the home screen carousel."""
+    t = quantize(img280.resize((THUMB, THUMB), Image.LANCZOS))
+    mask = Image.new("L", (THUMB, THUMB), 0)
+    ImageDraw.Draw(mask).ellipse([0, 0, THUMB - 1, THUMB - 1], fill=255)
+    out = Image.new("RGB", (THUMB, THUMB), (0, 0, 0))
+    out.paste(t, (0, 0), mask)
+    out.save(os.path.join(DRAW_OUT, name))
+    return out
+
+
+HOME_TITLES = ["Acura RSX", "Lexus IS300", "Lexus IS F", "Nissan GT-R", "Digital"]   # LIVE
+HOME_SUBTITLES = ["2002-06", "Flight", "2008-10", "R35", "Speed + max"]              # LIVE
+
+
+def home_preview(thumb, index, unit, gps_ok=True):
+    """Approximation of HomeView.mc (system fonts are stand-ins)."""
+    sysf = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
+    def f(px):
+        return ImageFont.truetype(sysf, int(px * SS))
+    cv = Canvas()
+    cv.text(C, 22, "SPEEDO", f(15), SILVER)
+    col = (0, 255, 0, 255) if gps_ok else AMBER
+    label = "GPS ready" if gps_ok else "Finding GPS"
+    tw = f(15).getlength(label) / SS
+    total = 8 + 5 + tw                       # dot, gap, text (LIVE: HomeView)
+    cv.disc(C - total / 2 + 4, 45, 4, col)
+    cv.text(C - total / 2 + 13 + tw / 2, 45, label, f(15), col)
+    cv.img.paste(thumb.resize((THUMB * SS, THUMB * SS), Image.NEAREST), (int((C - THUMB / 2) * SS), 62 * SS))
+    cv.text(C, 218, HOME_TITLES[index], f(22), WHITE)
+    cv.text(C, 246, HOME_SUBTITLES[index] + " / " + unit, f(15), SILVER)
+    for i in range(5):
+        y = C - 24 + i * 12
+        if i == index:
+            cv.disc(N - 18, y, 4, WHITE)
+        else:
+            cv.disc(N - 18, y, 2.5, GRAPHITE)
+    # START hint next to the START button (about 2 o'clock)
+    tx, ty = pol(C, C, 122, 30.0)
+    cv.poly([(tx - 4, ty - 6), (tx + 5, ty), (tx - 4, ty + 6)], WHITE)
     return framed(cv.to_watch())
 
 
@@ -794,6 +850,26 @@ def main():
         img = preview(dials[key], fn)
         img.save(os.path.join(DOC_OUT, name))
         imgs.append(img)
+
+    # home-screen thumbnails: every style in both units, needle mid-scale
+    thumbs = [
+        thumbnail(composite(dials["red"], lambda cv: red_live(cv, kmh, RS_MAX["metric"], False)), "thumb_red.png"),
+        thumbnail(composite(dials["chrono"], lambda cv: chrono_live(cv, kmh, CH_MAX["metric"], False)), "thumb_chrono.png"),
+        thumbnail(composite(dials["isf"], lambda cv: isf_live(cv, kmh, ISF_MAX["metric"], False)), "thumb_isf.png"),
+        thumbnail(composite(dials["gtr"], lambda cv: gtr_live(cv, kmh, "metric", False)), "thumb_gtr.png"),
+        thumbnail(digital_raw(kmh, "km/h", 112.0), "thumb_digital.png"),
+    ]
+    thumbnail(composite(dials["red_mph"], lambda cv: red_live(cv, mph, RS_MAX["us"], False)), "thumb_red_mph.png")
+    thumbnail(composite(dials["chrono_mph"], lambda cv: chrono_live(cv, mph, CH_MAX["us"], False)), "thumb_chrono_mph.png")
+    thumbnail(composite(dials["isf_mph"], lambda cv: isf_live(cv, mph, ISF_MAX["us"], False)), "thumb_isf_mph.png")
+    thumbnail(composite(dials["gtr_mph"], lambda cv: gtr_live(cv, mph, "us", False)), "thumb_gtr_mph.png")
+    thumbnail(digital_raw(mph, "mph", 112.0 / KMH_PER_MPH), "thumb_digital_mph.png")
+    homes = [home_preview(t, i, "km/h", gps_ok=(i != 0)) for i, t in enumerate(thumbs)]
+    hw, hh = homes[0].size
+    hsheet = Image.new("RGB", (hw * 5, hh), (24, 24, 24))
+    for i, img in enumerate(homes):
+        hsheet.paste(img, (i * hw, 0))
+    hsheet.save(os.path.join(DOC_OUT, "home.png"))
 
     dig = digital_preview(kmh, "km/h", 112.0)
     dig_us = digital_preview(mph, "mph", 112.0 / KMH_PER_MPH)

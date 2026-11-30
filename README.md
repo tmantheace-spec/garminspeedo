@@ -77,13 +77,31 @@ km/h (default), mph, m/s and km/min – START → Units.
 | mph | 0–160 | 0–160 | 0–200 | 0–220 | ✓ |
 | m/s, km/min | – | – | – | – | ✓ (switches to Digital) |
 
+## Home screen
+
+![Home screen](docs/home.png)
+
+The app opens on a home screen: GPS starts straight away and the status line turns from amber
+"Finding GPS" to green "GPS ready" once it has a fix. Browse the styles, then open one.
+
 ## Controls
+
+**Home screen**
 
 | Button | Action |
 | --- | --- |
-| UP / DOWN (or swipe) | Switch display style (remembered); Digital only while m/s or km/min is selected |
-| START (or hold UP) | Menu: Units, Display, Reset max speed |
+| UP / DOWN (or swipe) | Browse styles (remembered) |
+| START (or tap) | Open the selected gauge |
+| Hold UP | Settings: Units, Display, Reset max speed |
 | BACK | Asks "Exit Speedo?", then exits (GPS turns off) |
+
+**On a gauge**
+
+| Button | Action |
+| --- | --- |
+| UP / DOWN (or swipe) | Switch style; Digital only while m/s or km/min is selected |
+| START (or hold UP) | Settings: Units, Display, Reset max speed |
+| BACK | Back to the home screen |
 
 ## Why it's accurate
 
@@ -117,7 +135,8 @@ open. GPS shuts off when you exit.
 
 ```
 manifest.xml                  app id, supported devices, Positioning permission
-source/SpeedoApp.mc           app entry; starts/stops GPS
+source/SpeedoApp.mc           app entry; starts/stops GPS, opens the home screen
+source/HomeView.mc            home screen (style picker, GPS status)
 source/SpeedModel.mc          GPS handling, filtering, units, settings
 source/SpeedoView.mc          picks the face, animates the needle
 source/SpeedoDelegate.mc      buttons and menu

@@ -10,4 +10,15 @@
     <bitmap id="DialIsfMph" filename="dial_isf_mph.png" dithering="none"/>
     <bitmap id="DialGtr" filename="dial_gtr.png" dithering="none"/>
     <bitmap id="DialGtrMph" filename="dial_gtr_mph.png" dithering="none"/>
+    <!-- Home screen thumbnails (140 x 140), km/h and mph versions. -->
+    <bitmap id="ThumbRed" filename="thumb_red.png" dithering="none"/>
+    <bitmap id="ThumbRedMph" filename="thumb_red_mph.png" dithering="none"/>
+    <bitmap id="ThumbChrono" filename="thumb_chrono.png" dithering="none"/>
+    <bitmap id="ThumbChronoMph" filename="thumb_chrono_mph.png" dithering="none"/>
+    <bitmap id="ThumbIsf" filename="thumb_isf.png" dithering="none"/>
+    <bitmap id="ThumbIsfMph" filename="thumb_isf_mph.png" dithering="none"/>
+    <bitmap id="ThumbGtr" filename="thumb_gtr.png" dithering="none"/>
+    <bitmap id="ThumbGtrMph" filename="thumb_gtr_mph.png" dithering="none"/>
+    <bitmap id="ThumbDigital" filename="thumb_digital.png" dithering="none"/>
+    <bitmap id="ThumbDigitalMph" filename="thumb_digital_mph.png" dithering="none"/>
 </drawables>
