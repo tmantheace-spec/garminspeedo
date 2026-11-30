@@ -787,7 +787,6 @@ def thumbnail(img280, name):
 
 
 HOME_TITLES = ["Acura RSX", "Lexus IS300", "Lexus IS F", "Nissan GT-R", "Digital"]   # LIVE
-HOME_SUBTITLES = ["2002-06", "Flight", "2008-10", "R35", "Speed + max"]              # LIVE
 
 
 def home_preview(thumb, index, unit, gps_ok=True):
@@ -804,8 +803,7 @@ def home_preview(thumb, index, unit, gps_ok=True):
     cv.disc(C - total / 2 + 4, 45, 4, col)
     cv.text(C - total / 2 + 13 + tw / 2, 45, label, f(15), col)
     cv.img.paste(thumb.resize((THUMB * SS, THUMB * SS), Image.NEAREST), (int((C - THUMB / 2) * SS), 62 * SS))
-    cv.text(C, 218, HOME_TITLES[index], f(22), WHITE)
-    cv.text(C, 246, HOME_SUBTITLES[index] + " / " + unit, f(15), SILVER)
+    cv.text(C, 228, HOME_TITLES[index], f(22), WHITE)
     for i in range(5):
         y = C - 24 + i * 12
         if i == index:

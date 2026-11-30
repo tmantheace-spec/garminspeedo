@@ -10,14 +10,12 @@ import Toybox.WatchUi;
 //   * GPS ready            (green; amber "Finding GPS" until there's a fix)
 //   [ picture of the selected gauge ]
 //   Acura RSX
-//   2002-06 / km/h
 //
 // Page dots on the right show which style is selected; a small arrow sits
 // beside the START button. Pictures come from tools/make_dials.py and follow
 // the units setting (km/h or MPH dials).
 
 const HOME_TITLES = ["Acura RSX", "Lexus IS300", "Lexus IS F", "Nissan GT-R", "Digital"];   // LIVE
-const HOME_SUBTITLES = ["2002-06", "Flight", "2008-10", "R35", "Speed + max"];              // LIVE
 const THUMB = 140;          // LIVE: thumbnail size in tools/make_dials.py
 
 class HomeView extends WatchUi.View {
@@ -101,13 +99,9 @@ class HomeView extends WatchUi.View {
         }
         dc.drawBitmap(cx - THUMB / 2, 62, _thumb);
 
-        // Name and details
+        // Name
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, 218, Graphics.FONT_SMALL, HOME_TITLES[face] as String,
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        dc.setColor(0xAAAAAA, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, 246, Graphics.FONT_XTINY,
-            (HOME_SUBTITLES[face] as String) + " / " + _model.unitLabel(),
+        dc.drawText(cx, 228, Graphics.FONT_SMALL, HOME_TITLES[face] as String,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         // Page dots down the right edge (gauges greyed out while a
