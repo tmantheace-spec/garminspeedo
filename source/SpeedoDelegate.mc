@@ -1,11 +1,13 @@
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.WatchUi;
 
 // Buttons (fenix 7):
 //   UP / DOWN       - switch display: RSX -> IS300 -> Digital
+//                     (Digital only while m/s or km/min is selected)
 //   START           - settings menu (units, display, reset max)
 //   hold UP (MENU)  - same menu
-//   BACK            - exit (GPS turns off)
+//   BACK            - asks "Exit Speedo?", then exits (GPS turns off)
 class SpeedoDelegate extends WatchUi.BehaviorDelegate {
     private var _model as SpeedModel;
 
@@ -31,6 +33,16 @@ class SpeedoDelegate extends WatchUi.BehaviorDelegate {
         return true;
     }
 
+    // Confirm before leaving, so a stray press doesn't close the app.
+    function onBack() as Boolean {
+        WatchUi.pushView(
+            new WatchUi.Confirmation("Exit Speedo?"),
+            new ExitConfirmDelegate(),
+            WatchUi.SLIDE_IMMEDIATE
+        );
+        return true;
+    }
+
     function onMenu() as Boolean {
         openMenu();
         return true;
@@ -39,18 +51,20 @@ class SpeedoDelegate extends WatchUi.BehaviorDelegate {
     private function openMenu() as Void {
         var menu = new WatchUi.Menu2({ :title => "Speedo" });
         menu.addItem(new WatchUi.MenuItem("Units", _model.unitMenuLabel(), :units, null));
-        menu.addItem(new WatchUi.MenuItem("Display", _model.faceName(), :face, null));
+        menu.addItem(new WatchUi.MenuItem("Display", _model.faceMenuLabel(), :face, null));
         menu.addItem(new WatchUi.MenuItem("Reset max speed", null, :reset, null));
-        WatchUi.pushView(menu, new SpeedoMenuDelegate(_model), WatchUi.SLIDE_UP);
+        WatchUi.pushView(menu, new SpeedoMenuDelegate(_model, menu), WatchUi.SLIDE_UP);
     }
 }
 
 class SpeedoMenuDelegate extends WatchUi.Menu2InputDelegate {
     private var _model as SpeedModel;
+    private var _menu as WatchUi.Menu2;
 
-    function initialize(model as SpeedModel) {
+    function initialize(model as SpeedModel, menu as WatchUi.Menu2) {
         Menu2InputDelegate.initialize();
         _model = model;
+        _menu = menu;
     }
 
     function onSelect(item as WatchUi.MenuItem) as Void {
@@ -58,13 +72,31 @@ class SpeedoMenuDelegate extends WatchUi.Menu2InputDelegate {
         if (id == :units) {
             _model.cycleUnits(1);
             item.setSubLabel(_model.unitMenuLabel());
+            // the display may have switched to Digital
+            var faceItem = _menu.getItem(1);
+            if (faceItem != null) {
+                faceItem.setSubLabel(_model.faceMenuLabel());
+            }
         } else if (id == :face) {
             _model.cycleFace(1);
-            item.setSubLabel(_model.faceName());
+            item.setSubLabel(_model.faceMenuLabel());
         } else if (id == :reset) {
             _model.resetMax();
             WatchUi.popView(WatchUi.SLIDE_DOWN);
         }
         WatchUi.requestUpdate();
+    }
+}
+
+class ExitConfirmDelegate extends WatchUi.ConfirmationDelegate {
+    function initialize() {
+        ConfirmationDelegate.initialize();
+    }
+
+    function onResponse(response as WatchUi.Confirm) as Boolean {
+        if (response == WatchUi.CONFIRM_YES) {
+            System.exit();
+        }
+        return true;
     }
 }

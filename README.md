@@ -30,8 +30,8 @@ three styles.
 - **Digital** – big number, units, max speed, GPS bars and clock.
 
 Each analog gauge has a km/h dial and a US MPH dial: pick mph in the menu and both switch
-to the American version (RSX 0–160 MPH, IS300 0–160 MPH). Each dial shows only the selected unit. m/s and km/min only apply to the Digital display; with either chosen the
-gauges show km/h. The gauges show speed with the needle only. Between GPS
+to the American version (RSX 0–160 MPH, IS300 0–160 MPH). Each dial shows only the selected unit. m/s and km/min only apply to the Digital display: choosing either switches to Digital,
+and the gauges can't be selected until you go back to km/h or mph. The gauges show speed with the needle only. Between GPS
 updates (one per second) the needle eases to the new value at 10 frames/s, so it sweeps
 instead of jumping. With no fix, the needle drops to 0.
 
@@ -58,16 +58,16 @@ km/h (default), mph, m/s and km/min – START → Units.
 | --- | --- | --- | --- |
 | km/h | 0–180 km/h dial | 0–260 km/h dial | ✓ |
 | mph | US 0–160 MPH dial | US 0–160 MPH dial | ✓ |
-| m/s | km/h dial | km/h dial | ✓ |
-| km/min | km/h dial | km/h dial | ✓ |
+| m/s | – (switches to Digital) | – (switches to Digital) | ✓ |
+| km/min | – (switches to Digital) | – (switches to Digital) | ✓ |
 
 ## Controls
 
 | Button | Action |
 | --- | --- |
-| UP / DOWN (or swipe) | Switch display style (remembered) |
+| UP / DOWN (or swipe) | Switch display style (remembered); Digital only while m/s or km/min is selected |
 | START (or hold UP) | Menu: Units, Display, Reset max speed |
-| BACK | Exit (GPS turns off) |
+| BACK | Asks "Exit Speedo?", then exits (GPS turns off) |
 
 ## Why it's accurate
 

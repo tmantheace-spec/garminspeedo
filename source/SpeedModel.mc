@@ -62,6 +62,9 @@ class SpeedModel {
     function initialize() {
         units = loadIndex("units", UNITS_COUNT, UNITS_KMH);
         face = loadIndex("face", FACE_COUNT, FACE_RED);
+        if (digitalOnly()) {
+            face = FACE_DIGITAL;
+        }
     }
 
     private function loadIndex(key as String, count as Number, fallback as Number) as Number {
@@ -276,9 +279,19 @@ class SpeedModel {
         return (v + 0.5).toNumber().format("%d");
     }
 
+    // m/s and km/min have no gauge dials: choosing one switches to Digital.
     function cycleUnits(step as Number) as Void {
         units = (units + step + UNITS_COUNT) % UNITS_COUNT;
         Application.Storage.setValue("units", units);
+        if (digitalOnly() && face != FACE_DIGITAL) {
+            face = FACE_DIGITAL;
+            Application.Storage.setValue("face", face);
+        }
+    }
+
+    // True when the chosen unit can only be shown on the Digital display.
+    function digitalOnly() as Boolean {
+        return units == UNITS_MS || units == UNITS_KMMIN;
     }
 
     // ---------------- Faces / misc ----------------
@@ -287,8 +300,21 @@ class SpeedModel {
         return FACE_NAMES[face] as String;
     }
 
+    // Shown under "Display" in the menu.
+    function faceMenuLabel() as String {
+        if (digitalOnly()) {
+            return faceName() + " (gauges: km/h, mph)";
+        }
+        return faceName();
+    }
+
+    // Gauges are skipped while a digital-only unit is selected.
     function cycleFace(step as Number) as Void {
-        face = (face + step + FACE_COUNT) % FACE_COUNT;
+        if (digitalOnly()) {
+            face = FACE_DIGITAL;
+        } else {
+            face = (face + step + FACE_COUNT) % FACE_COUNT;
+        }
         Application.Storage.setValue("face", face);
     }
 
