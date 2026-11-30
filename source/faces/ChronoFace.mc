@@ -5,7 +5,7 @@ import Toybox.Math;
 // "IS300": watch-style dial (dial bitmap: dial_chrono.png), set up for
 // flying. 0-260 km/h, 270 degree sweep from 7:30 round to 4:30. Sub-dials:
 //   top    - GPS signal (0..4), sweeps the left half like the original
-//   right  - altimeter, digits 0-9; long hand 1,000 m/turn, short 10,000 m/turn
+//   right  - three-pointer altimeter in feet, read like a Cessna's
 //   bottom - compass, N up, needle points the direction of travel
 class ChronoFace extends GaugeFace {
     const CX = 140;
@@ -62,13 +62,22 @@ class ChronoFace extends GaugeFace {
         var q = stale ? 0 : model.quality;
         halfHand(dc, TOP_X, TOP_Y, q / 4.0);
 
-        // Altimeter (right): short hand 10,000 m per turn, long 1,000 m per turn
+        // Altimeter (right), three-pointer in feet like a Cessna's:
+        //   thin pointer with a triangle at the rim - 10,000s (100,000 ft/turn)
+        //   short wide hand                         - 1,000s  (10,000 ft/turn)
+        //   long hand                               - 100s    (1,000 ft/turn)
         var alt = model.altitude();
         if (alt != null) {
-            var a10k = 90.0 - wrap(alt < 0.0 ? 0.0 : alt, 10000.0) / 10000.0 * 360.0;
-            var a1k = 90.0 - wrap(alt, 1000.0) / 1000.0 * 360.0;
+            var ft = alt * 3.28084;
+            var a100k = 90.0 - wrap(ft, 100000.0) / 100000.0 * 360.0;
+            var a10k = 90.0 - wrap(ft, 10000.0) / 10000.0 * 360.0;
+            var a1k = 90.0 - wrap(ft, 1000.0) / 1000.0 * 360.0;
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            needle(dc, RIGHT_X, RIGHT_Y, a10k, SUB_R * 0.5, 3, 2.0, 1.0);
+            needle(dc, RIGHT_X, RIGHT_Y, a100k, SUB_R - 4, 0, 0.5, 0.5);
+            var tx = px(RIGHT_X, SUB_R - 3, a100k);
+            var ty = py(RIGHT_Y, SUB_R - 3, a100k);
+            needle(dc, tx, ty, a100k + 180.0, 4, 0, 2.2, 0.1);
+            needle(dc, RIGHT_X, RIGHT_Y, a10k, SUB_R * 0.55, 3, 2.2, 1.2);
             needle(dc, RIGHT_X, RIGHT_Y, a1k, SUB_R - 5, 4, 1.4, 0.6);
         }
         subCap(dc, RIGHT_X, RIGHT_Y);

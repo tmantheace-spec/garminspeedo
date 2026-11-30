@@ -353,8 +353,9 @@ def sub_half(cv, x, y, labels, caption=None):
 
 
 def sub_altimeter(cv, x, y):
-    """Aircraft-style altimeter: digits 0-9 round the dial. Long hand one
-    turn per 1,000 m, short hand one turn per 10,000 m."""
+    """Three-pointer altimeter, as in a Cessna: digits 0-9, 50 ticks of
+    20 ft. Hands: 100s of ft (long), 1,000s (short, wide), 10,000s (thin,
+    triangle at the rim)."""
     r = CH_SUB_R
     sub_face(cv, x, y)
     for k in range(50):
@@ -367,7 +368,8 @@ def sub_altimeter(cv, x, y):
     for k in range(10):
         lx, ly = pol(x, y, r - 10.5, 90.0 - k * 36.0)
         cv.text(lx, ly, "%d" % k, f, WHITE)
-    cv.text(x, y + 7.5, "ALT", font(SAIRA_SC_M, 6.5), WHITE)
+    cv.text(x, y - 6.5, "ALT", font(SAIRA_SC_M, 6.5), WHITE)
+    cv.text(x, y + 7.5, "FEET", font(SAIRA_SC_M, 6.0), WHITE)
 
 
 def sub_compass(cv, x, y):
@@ -388,7 +390,7 @@ def sub_compass(cv, x, y):
         cv.text(lx, ly, s, f, RED if s == "N" else WHITE)
 
 
-def chrono_live(cv, kmh, stale, gps_q=4, alt_m=3350.0, heading_deg=62.0):
+def chrono_live(cv, kmh, stale, gps_q=4, alt_m=3500.0, heading_deg=62.0):
     """Mirror of ChronoFace.drawLive (approximate, for previews)."""
     r = CH_SUB_R
 
@@ -401,11 +403,16 @@ def chrono_live(cv, kmh, stale, gps_q=4, alt_m=3350.0, heading_deg=62.0):
 
     half_hand(CH_SUBS["top"], 0 if stale else gps_q / 4.0)
 
-    # altimeter: short hand = 10,000 m per turn, long hand = 1,000 m per turn
+    # altimeter (feet): 10,000s pointer, 1,000s short hand, 100s long hand
     x, y = CH_SUBS["right"]
-    a10k = 90.0 - (max(alt_m, 0.0) % 10000.0) / 10000.0 * 360.0
-    a1k = 90.0 - (alt_m % 1000.0) / 1000.0 * 360.0
-    needle(cv, x, y, a10k, r * 0.5, 3, 2.0, 1.0, WHITE)
+    ft = alt_m * 3.28084
+    a100k = 90.0 - (ft % 100000.0) / 100000.0 * 360.0
+    a10k = 90.0 - (ft % 10000.0) / 10000.0 * 360.0
+    a1k = 90.0 - (ft % 1000.0) / 1000.0 * 360.0
+    needle(cv, x, y, a100k, r - 4, 0, 0.5, 0.5, WHITE)
+    tx, ty = pol(x, y, r - 3, a100k)
+    needle(cv, tx, ty, a100k + 180.0, 4, 0, 2.2, 0.1, WHITE)
+    needle(cv, x, y, a10k, r * 0.55, 3, 2.2, 1.2, WHITE)
     needle(cv, x, y, a1k, r - 5, 4, 1.4, 0.6, WHITE)
     cv.disc(x, y, 2.6, BLACK)
     cv.disc(x, y, 1.3, SILVER)

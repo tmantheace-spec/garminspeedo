@@ -19,8 +19,10 @@ three styles.
   ring, silver-white centre and grey sub-dials. 0–260 km/h, 270° sweep from 7:30 to 4:30,
   long thin red needle with a white centre line. Sub-dials:
   - top: GPS signal strength (0–4), sweeping the left half like the original
-  - right: altimeter, digits 0–9 – long hand one turn per 1,000 m, short hand one turn per
-    10,000 m. Uses GPS altitude when there's a fix (an airliner's pressurised cabin fools the
+  - right: three-pointer altimeter in feet, read like a Cessna's – digits 0–9, ticks every
+    20 ft; long hand = hundreds (1,000 ft per turn), short wide hand = thousands (10,000 ft
+    per turn), thin pointer with a triangle at the rim = ten-thousands (100,000 ft per turn).
+    Uses GPS altitude when there's a fix (an airliner's pressurised cabin fools the
     barometer), otherwise the watch's barometric altitude.
   - bottom: compass, N up, needle (red tip) points your direction of travel. Above walking
     pace it uses GPS course over ground (not upset by the metal around you in a car or
