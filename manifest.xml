@@ -2,11 +2,6 @@
 <iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
     <iq:application id="7f8bad583f154337a93b84de2d090bcc" type="watch-app" name="@Strings.AppName" entry="SpeedoApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.3.0">
         <iq:products>
-            <iq:product id="fenix7"/>
-            <iq:product id="fenix7s"/>
-            <iq:product id="fenix7x"/>
-            <iq:product id="fenix7pro"/>
-            <iq:product id="fenix7spro"/>
             <iq:product id="fenix7xpro"/>
         </iq:products>
         <iq:permissions>

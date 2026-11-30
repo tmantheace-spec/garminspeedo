@@ -1,6 +1,6 @@
-# Speedo – GPS speedometer for Garmin fenix 7
+# Speedo – GPS speedometer for Garmin fenix 7X Pro
 
-A Connect IQ watch app that shows your speed straight from the watch's GPS, in one of
+A personal Connect IQ watch app that shows your speed straight from the watch's GPS, in one of
 three styles.
 
 ## Display styles (UP / DOWN to switch)
@@ -43,8 +43,8 @@ to the unit you pick:
 
 - **Doppler speed, not position math.** Speed comes from the GNSS chip's Doppler
   measurement (`Position.Info.speed`), which is good to roughly 0.1 m/s.
-- **Best satellite mode the watch supports.** Multi-band (L1 + L5) with all constellations
-  on fenix 7 Pro / Sapphire; otherwise all-systems L1, falling back to GPS + Galileo / GLONASS.
+- **Best satellite mode the watch supports.** On the fenix 7X Pro Sapphire Solar that's
+  multi-band (L1 + L5) with all constellations.
 - **Light filtering.** A little smoothing, a filter that drops impossible jumps (> ~1.2 g),
   and anything under ~1 km/h reads as 0 so it doesn't wander at a stop.
 
@@ -53,19 +53,14 @@ to the unit you pick:
 1. Install [VS Code](https://code.visualstudio.com/) (not Visual Studio) and the
    **Monkey C** extension by Garmin.
 2. Install the [Connect IQ SDK Manager](https://developer.garmin.com/connect-iq/sdk/),
-   sign in, download the latest SDK and your **fenix 7** device.
+   sign in, download the latest SDK and the **fenix 7X Pro** device.
 3. In VS Code: Ctrl+Shift+P → **Monkey C: Verify Installation**, then
    **Monkey C: Generate a Developer Key**.
 4. Open this folder in VS Code (File → Open Folder).
-5. **Simulator:** Run → Run Without Debugging, pick your fenix 7 model. Feed it speed with
+5. **Simulator:** Run → Run Without Debugging, pick **fenix 7X Pro**. Feed it speed with
    *Simulation → Activity Data* (or *Simulation → Set Position* / play back a FIT/GPX file).
-6. **On the watch:** Ctrl+Shift+P → **Monkey C: Build for Device**, pick your model, then
+6. **On the watch:** Ctrl+Shift+P → **Monkey C: Build for Device**, pick `fenix7xpro`, then
    copy the `.prg` file into `GARMIN/APPS/` on the watch over USB.
-
-| Your watch | Device |
-| --- | --- |
-| fenix 7 / 7S / 7X | `fenix7` / `fenix7s` / `fenix7x` |
-| fenix 7 Pro / 7S Pro / 7X Pro | `fenix7pro` / `fenix7spro` / `fenix7xpro` |
 
 ## Battery
 
